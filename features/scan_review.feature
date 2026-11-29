@@ -116,3 +116,16 @@ Feature: Decisions on cross-tier scan findings
     Given a scan that has findings
     When review_finding.py is given an id that no current finding has
     Then it exits with code 3
+
+  @AC-scan_review-17
+  Scenario: Gating the term patterns never changes which patterns match
+    Given term patterns of every shape the gates handle: a literal between lookarounds, one matched by a compatibility character, an anchor, a branch, a group, a global inline flag and a case-sensitive literal
+    When the scan gates them and tries only the patterns whose gate matches a line
+    Then for every line the patterns that match are exactly those that match when every pattern is tried
+
+  @AC-scan_review-18
+  Scenario: Several findings are reviewed from one scan
+    Given two findings on notes in fx-open
+    When a person runs review_finding.py with both ids, a reason and --by human:<name>
+    Then both reviews are recorded, and the next scan shows both as reviewed
+    But when one of the ids is of no current finding, or may not be reviewed by that reviewer, nothing is recorded for any of them

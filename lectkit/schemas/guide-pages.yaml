@@ -1,0 +1,12 @@
+format: guide-pages
+description: >-
+  How a store's guides become pages: the families of guides and how each is laid out,
+  which of the kit's block renderers each of the store's block kinds uses and under what
+  field names, the wording of the citation line and of what blocks show, and the rule that
+  turns per-lect statuses into one label. A family of chapters may also say how its practice
+  questions become items a reader answers (lectkit/guide_practice.py) and where the
+  syllabus for its sentence builders is (lectkit/guide_builders.py). Read by
+  lectkit/guide_pages.py, where the fields are set out.
+files: ["render/guides.yaml"]
+lists:
+  families: {key: name}

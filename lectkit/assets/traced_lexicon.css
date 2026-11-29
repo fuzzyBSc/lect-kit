@@ -1,0 +1,19 @@
+/* The traced lexicon: a filter, a row of first letters and the rows the script draws.
+   Colours are the site's own variables. */
+.lkt { margin-top: 1rem; }
+#lkt-q { width: 100%; max-width: 24rem; padding: .4rem .6rem; font: inherit; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); color: var(--fg); }
+.lkt-check { display: block; margin: .5rem 0; font-size: .95rem; }
+.lkt-letter { font: inherit; padding: .1rem .5rem; border: 1px solid var(--line); background: var(--bg); color: var(--accent); cursor: pointer; }
+.lkt-letter[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+.lkt-lx { border-top: 1px solid var(--line); padding: .7rem 0; }
+.lkt-lx h3 { margin: .1rem 0 .2rem; font-size: 1.15rem; }
+.lkt-pos { color: var(--mute); font-weight: normal; font-size: .9rem; margin-left: .4rem; }
+.lkt-lx dl { display: grid; grid-template-columns: 9.5rem 1fr; gap: .25rem .8rem; margin: .3rem 0; }
+.lkt-lx dt { color: var(--mute); font-size: .9rem; }
+.lkt-lx dd { margin: 0; }
+.lkt-where { margin: 0; padding-left: 1.1rem; }
+.lkt-seed { color: var(--mute); font-size: .9rem; }
+#lkt-more { font: inherit; margin-top: 1rem; padding: .4rem .9rem; border: 1px solid var(--line); background: var(--head); color: var(--fg); cursor: pointer; }
+.lkt-works { border-top: 2px solid var(--line); margin-top: 1.5rem; }
+.lkt-works li { margin: .25rem 0; }
+@media (max-width: 560px) { .lkt-lx dl { grid-template-columns: 1fr; } .lkt-lx dt { margin-top: .3rem; } }

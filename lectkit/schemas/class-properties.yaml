@@ -1,0 +1,4 @@
+format: class-properties
+description: >-
+  Properties of each subclass of a word class, as a mapping from the subclass to its
+  properties.

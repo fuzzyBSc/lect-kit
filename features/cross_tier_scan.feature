@@ -84,12 +84,11 @@ Feature: Cross-tier scan of lower stores
     Then the fx-open line is a finding
 
   @AC-cross_tier_scan-11
-  Scenario: A tier's grant file is its material, and what it grants is released
-    Given fx-a's .lectkit/accepted_matches.yaml grants fx-open a text that is a whole line
+  Scenario: A tier's grant file isn't its material, so a grant never needs a further grant
+    Given fx-a's .lectkit/accepted_matches.yaml grants fx-open a text that is a whole line, and nothing else of fx-a's holds it
     And a note in fx-open has exactly that line
     When fx-c runs the scan
-    Then the fx-open line matches fx-a material, from the grant file itself
-    And it is accepted only for fx-open and the tiers that see it, because a text is granted only where the higher tier grants it (project custodian's ruling, 2026-11-09)
+    Then the fx-open line isn't a finding: a tier's grant, review and draft files are never its material, in its own screen or any above it, because a granted item is released text, not held text (project custodian's ruling, 2026-11-13, which replaces the ruling of 2026-11-09 that a grant file is the granting tier's material)
 
   @AC-cross_tier_scan-12
   Scenario: The scan refuses a database whose stores have changed since it was built
@@ -164,9 +163,9 @@ Feature: Cross-tier scan of lower stores
   @AC-cross_tier_scan-21
   Scenario: A report is never written into a lower store
     Given a scan that has findings
-    When scan_tiers.py is given --out in fx-open's store, or in fx-c's store outside its .lectkit/ folder
+    When scan_tiers.py is given --out in fx-open's store, or in fx-c's store outside its .lectkit/reports/ folder
     Then it exits with code 3, and no report appears in fx-open's store
-    But --out under fx-c's .lectkit/ folder, or outside every store, is allowed and the scan exits with code 1
+    But --out under fx-c's .lectkit/reports/ folder, or outside every store, is allowed and the scan exits with code 1
 
   @AC-cross_tier_scan-22
   Scenario: Accepted findings are counted, and listed only on request
@@ -271,7 +270,7 @@ Feature: Cross-tier scan of lower stores
     And an fx-open line carries a git timestamp "1794302574 +0930", a hash and an ISO date-time
     When fx-c runs the scan
     Then the scan matches the line with those shapes masked, and it is no finding
-    But a plain "0930" on its own is still a finding, and so is "fxzone" beside a hash
+    But "fxzone" beside a hash is still a finding (a plain "0930" is a number, never screened: @AC-cross_tier_scan-46)
 
   @AC-cross_tier_scan-36
   Scenario: A passage never runs across a table's cell borders
@@ -280,3 +279,246 @@ Feature: Cross-tier scan of lower stores
     When fx-c runs the scan
     Then that line is not a passage finding, since the run joins two cells
     But an fx-open line repeating five words from inside one fx-c cell is still a finding
+
+  @AC-cross_tier_scan-37
+  Scenario: A key or a short structure value isn't a copy of a line of prose
+    Given fx-c's notes hold the one-word lines "fxfileq" and "fxkindq", and fx-c lists the field "sort" as structure
+    And an fx-open YAML file writes "fxfileq" as a mapping key and "sort: fxkindq"
+    When fx-c runs the scan
+    Then neither line is a finding, since a key and a short structure value are structure, and a line of prose isn't a lexical item
+    But "fxkindq" under a field fx-c doesn't list, the same words as a line of fx-open prose, a key or structure value fx-c holds as a value, key or id, a term from fx-c's register, and a passage are all still findings
+
+  @AC-cross_tier_scan-38
+  Scenario: A format word is the kit's in a lower store too
+    Given the kit's schema declares the field "fxpos" with the values "fxnoun" and "fxverb"
+    And fx-c holds "fxpos" as a line of its notes and "fxnoun" as a gloss
+    When fx-open writes "fxpos: fxnoun" in a YAML file and fx-c runs the scan
+    Then that line is no finding, since a declared field name as a key and a declared value under its field belong to the kit (project custodian's ruling, 2026-11-08)
+    But "fxnoun" under another field, or in fx-open's prose, is still a finding
+
+  @AC-cross_tier_scan-39
+  Scenario: The kit declares the field names of the settings files it reads
+    Given the kit's settings schema lists, format by format, the field names its code reads from a store's settings files, and the readers a corpus map may name
+    When fx-c writes "wording" and "reader: units" as a key and a value in its settings, and fx-open's code names "wording" and "units"
+    Then neither line of fx-open is a finding, since those are format words and no tier's material
+    But a value fx-c writes under "wording" is its material, and a line of fx-open holding it is a finding
+    And every name the settings schema declares is one the kit's own code reads, and its readers are the ones the corpus reader has
+
+  @AC-cross_tier_scan-40
+  Scenario: An item written as a bound form is refused, never read as the bare word
+    Given fx-c holds the stem "stemA"
+    When fx-c's accepted matches, its draft grants or a shared list hold "stemA-" or "-sfx"
+    Then reading that file is an error naming the file and the line, and the scan doesn't run
+    And an accepted set handed to the scan with such an item is refused too
+    But "stemA-sfx", with its hyphen inside, is an ordinary item, and a bare "stemA" keeps its meaning
+
+  @AC-cross_tier_scan-41
+  Scenario: Releasing a lexeme's forms clears a whole word that is one of its forms
+    Given fx-open holds the lexeme "stemA-lex", whose forms the composed paradigm builds, such as "stemAsfx"
+    And fx-c holds "stemA" as a value, and its accepted matches release "lexeme:stemA-lex" to fx-open
+    When fx-c runs the scan
+    Then an fx-open line holding "stemAsfx", "stemA-sfx" or "STEMA-SFX" is cleared, since the whole word is a form of the released lexeme by the kit's matching key
+    But a line holding the free word "stemA", "stemA" with a suffix the lexeme doesn't take (hyphenated or fused), or a longer word that begins with a form, is still a finding
+    And a form that stands across two words of the line is still a finding
+
+  @AC-cross_tier_scan-42
+  Scenario: A released form that another hidden lexeme also builds stays held
+    Given fx-c adds a lexeme of its own, and one form of the released lexeme is also a form of fx-c's lexeme
+    When fx-c runs the scan
+    Then an fx-open line holding that form is still a finding, and the other forms of the released lexeme are cleared
+    But a form the released lexeme shares with another lexeme of fx-open is cleared, since nothing hidden builds it
+
+  @AC-cross_tier_scan-43
+  Scenario: A lexeme release clears nothing else on the line
+    Given fx-c releases "lexeme:stemA-lex" to fx-open
+    When an fx-open line holds a released form beside another item of fx-c's material, a term from fx-c's term register, or a passage of fx-c's
+    Then the line is still a finding
+    And a line whose only match is the released form matched against a tier that hasn't released it is still a finding
+
+  @AC-cross_tier_scan-44
+  Scenario: A lexeme release that can't be worked out releases nothing, and the scan says so
+    Given fx-c's accepted matches release a lexeme id the composed paradigm doesn't hold, a lexeme that builds no form, or a lexeme of a tier fx-c doesn't see
+    When fx-c runs the scan
+    Then the release clears nothing, and the report names the tier, its accepted-matches file, the line the item is written on and why, never the item's forms
+    And when the paradigm can't be generated at all, every lexeme release clears nothing and is reported the same way
+    And a scan with no lexeme release generates nothing
+
+  @AC-cross_tier_scan-45
+  Scenario: A lexeme release is written as lexeme:<id>, in accepted matches and in drafts
+    Given the item "lexeme:stemA-lex"
+    Then accepted matches, draft grants and an accepted set handed to the scan all read it as a release of that lexeme's forms, and it releases no word of its own
+    But "lexeme:" with no id, or with a space in it, is an error naming the file and line
+    And "lexeme:stemA-", which ends with a hyphen, is refused like any item written as a bound form
+
+  @AC-cross_tier_scan-46
+  Scenario: Numbers and single letters are never screened
+    Given a hidden tier holding the value 1850, the run "4 5 6 7 8", a passage of five numbers and the value "n"
+    And a lower store writing the same value, run, passage and letter
+    When the lower store is scanned
+    Then none of them is a finding
+    And a time code such as "12s" is never screened either
+    But a hidden value mixing a number and a word, such as "scene 1", is still matched
+
+  @AC-cross_tier_scan-47
+  Scenario: Paradigm data formats declare their field names
+    Given the kit's paradigm-fields schema, which lists field names by paradigm format
+    Then every name in it is a format word, so a store writing it as a key holds no material by it
+    And the schema declares names only, each three characters or longer, with no ranges or values
+
+  @AC-cross_tier_scan-48
+  Scenario: The tier a grant file lists its items under is the file's format
+    Given fx-c's .lectkit/accepted_matches.yaml lists items under "fx-open:", and so does fx-a's
+    When fx-c runs the scan
+    Then the key "fx-open:" in fx-a's grant file isn't a finding, since a top-level key of a grant, review or draft file that names a tier of the register is the format's own word, not fx-c's material
+    And neither the items listed under it nor a key there that names no tier are fx-c's material, since a grant, review or draft file is never its tier's material (project custodian's ruling, 2026-11-13)
+    But the file is still read as fx-c's source, so where fx-c is the lower store, a higher tier's word written in it is found
+
+  @AC-cross_tier_scan-49
+  Scenario: A declared identifier is format as a key or as a value that names it
+    Given the kit's schemas declare the field name fx_tablename and the enumeration value fx_status
+    When a store writes "table: fx_tablename", "statuses: {fx_status: shown}" or "kinds: [fx_status]"
+    Then none of those identifiers is the store's material
+    But a name without an underscore, or one the schemas don't declare, is matched as before
+
+  @AC-cross_tier_scan-50
+  Scenario: A hidden note's block holds a lower store by its values, never by its keys or its fence
+    Given fx-c's note holds a block of kind fx-example with "speaker: Fx Speaker"
+    And an fx-open guide holds blocks of the same kind with "speaker: Other Person" and "speaker: Fx Speaker", and prose lines "Fx Speaker", "speaker: Other Person" and a sentence naming Fx Speaker
+    When fx-c runs the scan
+    Then the fence lines, the key "speaker" and the lines with Other Person are no finding
+    But the value "Fx Speaker" in the block, the prose line that is exactly that value, and the sentence naming it are findings until fx-c releases "Fx Speaker" to fx-open
+    # Awaiting the project custodian's confirmation of the wording (2026-11-13). A lower tier holding the value is no grant.
+
+  @AC-cross_tier_scan-51
+  Scenario: No passage runs across a block's lines or between prose and a block
+    Given fx-c's note holds prose, a block with two six-word values, and more prose
+    And fx-c's note holds a six-word line of prose, which fx-open writes as two list items of a block, and as prose running into a block
+    When fx-c runs the scan
+    Then five words taken across the two values, or from the prose into the block, are no finding in fx-open, in either direction
+    But five words from inside one value, and five words of prose outside the blocks, are still passage findings
+
+  @AC-cross_tier_scan-52
+  Scenario: Structure in a block is read as rule 37 reads it in a YAML file
+    Given fx-c lists the field "sort" as structure, and its notes hold the one-word lines "fxfileq" and "fxkindq" and a block with "sort: fxblockq" and "fxfield: fxheldq"
+    And an fx-open guide's block writes "fxfileq" as a key, "sort: fxkindq", "other: fxkindq", "sort: fxblockq" and "sort: fxheldq"
+    When fx-c runs the scan
+    Then the key and "sort: fxkindq" are no finding, since structure isn't a copy of a line of prose
+    And "sort: fxblockq" is no finding, since a short value of a structure field in fx-c's block isn't its material
+    But "fxkindq" under a field fx-c doesn't list, "sort: fxheldq", which fx-c holds as a value, and "fxfileq" as a line of fx-open prose are still findings
+
+  @AC-cross_tier_scan-53
+  Scenario: A fence with no kind and a block that isn't valid YAML are matched as prose
+    Given fx-c's note holds a fenced block with no kind and a block of kind fx-example that isn't valid YAML
+    When fx-open writes a line of each block, and the fence line naming the kind, and fx-c runs the scan
+    Then each is a finding, as a line of prose was before
+
+  @AC-cross_tier_scan-54
+  Scenario: A term from a term register is still found inside a block
+    Given fx-c's term register holds a term, and an fx-open guide writes it as a key and as a value of a data block, and in its frontmatter
+    When fx-c runs the scan
+    Then each of those lines is a term finding
+
+  @AC-cross_tier_scan-55
+  Scenario: A lower file named for hidden material is a finding at the file's name
+    Given fx-c holds the gloss "glossqy" and the two-word value "fxone fxtwo"
+    And fx-open holds a text file named glossqy.md, a clip that isn't text named fxone_fxtwo.mp3, and a clip in a folder named glossqy
+    When fx-c runs the scan
+    Then each of the three files is a finding at line 0, the file's name, and nothing of a clip's bytes is read
+    And a term from fx-c's term register in a clip's name is a term finding at line 0
+
+  @AC-cross_tier_scan-56
+  Scenario: A lower store repeating a higher tier's media name is held
+    Given fx-c holds a clip that isn't text at media/fxfolderq/fxclip_nameq.mp3 and a text file named fxtextnameq.md
+    When fx-open writes "fxclip nameq" in a line, names a file fxclip-nameq.txt, and writes "fxfolderq" in a line, and fx-c runs the scan
+    Then each is a finding
+    But a line of fx-open that says "media" or "fxtextnameq" is not: the kit's layout folder and a text file's name are no tier's material
+
+  @AC-cross_tier_scan-57
+  Scenario: A name that is only numbers or a single letter holds nothing
+    Given fx-c holds clips named 0042.mp3 and q.mp3, and the values "0042" and "q"
+    When fx-open writes "0042" and "q" in lines, holds clips named 0042.mp3, 00_42.mp3 and q.mp3, and fx-c runs the scan
+    Then there are no findings
+
+  @AC-cross_tier_scan-58
+  Scenario: A release clears a name's words as it clears them in text
+    Given fx-c holds the gloss "glossqy" and fx-open holds a clip named glossqy.mp3 and a line that says glossqy
+    When fx-c runs the scan
+    Then the clip's name and the line are both open findings
+    And once fx-c grants "glossqy" to fx-open, both are accepted
+
+  @AC-cross_tier_scan-59
+  Scenario: No passage runs from a file's name into the file
+    Given fx-a holds a six-word gloss
+    When fx-open holds a file whose name is the gloss's first two words and whose first line is its next three, and fx-c runs the scan
+    Then there is no passage finding
+    But a file whose name alone holds five of the gloss's words in a row is a passage finding at line 0
+
+  @AC-cross_tier_scan-60
+  Scenario: A picture is screened by its description, and held when it has none
+    Given fx-c holds the gloss "fxone fxtwo"
+    And fx-open holds a picture whose description says "fxone fxtwo", a picture whose description holds nothing hidden, a picture with no description and a picture of a kind whose metadata the kit doesn't read
+    When fx-c runs the scan
+    Then the first picture is a finding at line 1, its description, and the second is no finding
+    And each of the last two is a finding at line 0 named as an undescribed picture, for every tier hidden from fx-open
+    And a release clears the first picture's finding, but nothing a tier releases or reviews clears an undescribed picture: only a description written into the file does
+    And a database built before pictures were read is refused with a message to rebuild it
+
+  @AC-cross_tier_scan-61
+  Scenario: An entry's own names are terms of the entry, under its own options
+    Given tier C's term register has an entry restricted in one case only, with an id, a register name and a variant; an entry that is listed and not enforced; an ordinary entry with an id and a register name; and an entry whose id is only a number
+    When a lower store is scanned
+    Then a line that writes the first entry's id in the case the register writes it is held as a term, and so is a line with the ordinary entry's id or its register name
+    And a line that writes the first entry's names in another case, or any term of the entry that isn't enforced, is not held
+    And the number names nothing, and a term too short to be a word is no rule
+    And in an entry restricted in one case only, an id that is another case of the entry's own variant is that variant and no second rule: a line that writes it in the id's case is not held
+
+  @AC-cross_tier_scan-62
+  Scenario: A use a register's own exception lets through is counted and can be read
+    Given lower lines that write a case-restricted name in another case, and a term of an entry that isn't enforced
+    When the lower store is scanned
+    Then each such line is a finding of its own kind, an allowed use, naming the tier whose register allows it, and it holds nothing
+    And a line a rule of that tier already holds has no allowed use beside it
+    And the scan's summary counts the allowed uses no review covers, and lists them by file and line only when asked
+    And an agent acting for the tier can record that it read one, after which it is no longer counted
+    And a finding of any other kind can only be reviewed by a person
+
+  @AC-cross_tier_scan-63
+  Scenario: A released form that names a file is a whole word without the file's suffix
+    Given an orthography that uses the dot as a marker inside a word
+    And fx-c releases a lexeme whose form is "stemA-sfx"
+    When a lower line writes the file name "fxdir/stemA-sfx.md"
+    Then the written word is "stemA-sfx", a form of the released lexeme, and the suffix stands as a word of its own
+    But "stemA-sfx.mdx", "stemA.sfx" and a suffix with nothing before it are read as before
+
+  @AC-cross_tier_scan-64
+  Scenario: A value written as one word is found in a line only where its parts are written joined
+    Given fx-c holds the values "fxef.fxgh" and "fxij-fxkl", each one written word, the value "fxmn fxop", written as two, and the id "fxab-fxcd"
+    When fx-c runs the scan
+    Then an fx-open line holding "fxef.fxgh" or "fxef-fxgh" is a finding
+    But a line where one word ends in "fxef" and the next begins with "fxgh", and a line holding "fxij fxkl" among other words, are not
+    And a line holding "fxmn fxop" or "fxmn-fxop" is a finding, since fx-c writes that value as two words
+    And a line holding "fxab fxcd" is a finding, since an id is a label and its hyphen may stand for a space
+    And a tier that writes the same parts as two words elsewhere still holds the spaced line, for that tier
+
+  @AC-cross_tier_scan-65
+  Scenario: An HTML character code is read as the character it stands for
+    Given fx-c holds a passage of five words, and a term its register names that is written with an accented letter
+    When fx-open writes three of the passage's words after three "&nbsp;" codes, the whole passage with "&nbsp;" between its words, and the term with the code for its accented letter
+    Then the line of three words is not a finding, since a code is no word
+    And the line holding the whole passage is a finding, and so is the line holding the term
+    And a code with no closing semicolon, or a name HTML doesn't have, is read as it is written
+
+  @AC-cross_tier_scan-66
+  Scenario: A body field line a higher tier declares holds no lower line
+    Given fx-c lists a body field in its .lectkit/structure.yaml
+    And a document of fx-c writes an entry with a line of that field and a short value, and a line of another field
+    When fx-open has lines copying each of the two
+    Then the declared field's line isn't a finding, and the other line is
+    And with the field declared by fx-open instead, both lines are findings
+
+  @AC-cross_tier_scan-67
+  Scenario: The ruling-citation formula is format, never material
+    Given fx-c's prose holds a line "fxa fxb fxc project custodian's ruling fxd fxe fxf"
+    When fx-open copies that line, and also writes "fxa fxb fxc fxd fxe" from another line of fx-c
+    Then the copied citation line is no finding, since the formula is masked and the words either side stay apart
+    But the plain five-word line is still a finding

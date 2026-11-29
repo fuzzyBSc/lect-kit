@@ -1,0 +1,8 @@
+format: speakers
+description: >-
+  The people a store's corpus documents name: how documents write each name, whether the
+  corpus records their speech or they asked the questions, and their lect where the store
+  states one. A higher tier adds speakers, joining on `id`.
+files: ["corpus/speakers.yaml"]
+lists:
+  speakers: {key: id}

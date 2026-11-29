@@ -1,0 +1,6 @@
+format: lexeme-rules
+description: >-
+  Rows that each say something about one lexeme: a property, an exception, an override.
+  Every list holds such rows, identified by the `headword` they are about.
+lists:
+  "*": {key: headword}

@@ -29,6 +29,7 @@ classes:
     extra_slots: {allowed: true}
     attributes:
       author: {range: text}
+      spelling_field: {range: string}   # the field this register's rows write the source's spelling under
       date: {any_of: [{range: integer}, {range: string}]}   # a year, or a span in words
       attestation_date: {any_of: [{range: integer}, {range: string}]}
       publication: {range: text}
@@ -89,7 +90,6 @@ classes:
       modern: {range: form, multivalued: true}
       gloss: {range: text}
       meaning: {range: text}
-      parker: {range: form}                              # Parker's register names its spelling column `parker`
       alternatives: {range: form, multivalued: true}      # further readings, beyond `modern`
       confidence: {range: Confidence}
       source: {range: text}

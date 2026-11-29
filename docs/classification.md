@@ -76,6 +76,19 @@ restricted meaning. Where a file is kept decides whose it is, so anything read f
 restricted tier's file is treated as restricted. When a word is renamed, the new entry
 says which old name it replaces, so additions made under the old name still find it.
 
+A recording is taken to hold what its file name says, so the kit checks it by its name
+and never opens it; a file named only by a number is checked through what your list of
+recordings says it holds.
+
+A picture is checked by its file name and by the description written into the picture
+file itself. The description has to say everything the picture shows, because it is all
+the kit can read of it. A picture with no description is held back until someone writes
+one.
+
+If your pages show a sentence's words broken into syllables, you can tell the kit how
+those lines are written. It then checks each word whole, and never a syllable as if it
+were a word.
+
 ## Each build is for one audience
 
 When the kit builds tables, practice or anything else, it builds for one audience at a
@@ -107,7 +120,26 @@ before it goes back. If there's no good replacement, the part is left out.
 
 **With computer help.** A computer can make a first pass. It runs where the restricted
 material is kept, checks against that tier's lists, and can only say "hold back" or
-"needs a person". Only a person who has read it can clear something.
+"needs a person". Only a person who has read it can clear something. Where a note or a
+guide sets out an example as a labelled block of fields, that pass compares what is
+written in each field and not the field names or the block's label, so two pages don't
+match just because they are laid out the same way. A restricted tier
+can tell that first pass that the forms the model builds for one word are fine to share,
+and then those forms pass while the same spelling standing alone as a word is still held
+back.
+
+What a tier says may be shared with a lower tier is that tier's decision about its own
+material, and it holds in every check of that lower tier, whichever tier runs the check.
+It never covers another tier's material: if two tiers both hold a word, both have to say
+it can be shared. A tier's own settings for the kit count as its material in its own
+checks as well as in the checks above it, so it sees and decides them itself. Its lists of
+what it has shared, reviewed or proposed to share are the exception: they never count as
+its material, so sharing a word never creates something new that has to be shared.
+
+When a restricted tier adds to an open word, it names that word by the same name the open
+tier uses, and then says the name itself may be shared; the kit can list those names for a
+person to read and approve, and it sets aside any name the tier also uses for something of
+its own.
 
 If your community allows AI for a restricted tier, an AI can help with the first pass,
 under the same rules:

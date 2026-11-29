@@ -1,0 +1,21 @@
+# Historical kana spelling (歴史的仮名遣い) mapped to modern kana spelling.
+# The は-row rules apply word-medially in the source system. A search ignores positional
+# contexts, so it over-generates on purpose.
+source:
+  author: "demo"
+  date: "pre-1946"
+  method: "Historical kana spelling, as printed before the 1946 reform."
+grapheme_correspondences:
+  - {id: ha_to_wa, historical: [は], modern: [わ], context: word-medial}
+  - {id: hi_to_i, historical: [ひ], modern: [い], context: word-medial}
+  - {id: fu_to_u, historical: [ふ], modern: [う], context: word-medial}
+  - {id: he_to_e, historical: [へ], modern: [え], context: word-medial}
+  - {id: ho_to_o, historical: [ほ], modern: [お], context: word-medial}
+  - {id: wi_to_i, historical: [ゐ], modern: [い]}
+  - {id: wo_to_o, historical: [を], modern: [お]}
+  - {id: di_to_ji, historical: [ぢ], modern: [じ]}
+  - {id: du_to_zu, historical: [づ], modern: [ず]}
+  - {id: kefu_to_kyou, historical: [けふ], modern: [きょう]}
+word_list:
+  - {historical: [てふてふ], modern: [ちょうちょう], gloss: butterfly}
+  - {historical: [いふ], modern: [いう], gloss: say}

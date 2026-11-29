@@ -1,0 +1,11 @@
+format: cell-verdicts
+description: >-
+  A person's verdicts on predicted cells, read by the join stage of the database build.
+  `verdicts` is a list of records with `lexeme`, `slot`, `lect`, a `status` of
+  `unattested` or `impossible`, and a `note` saying who looked and where. A verdict
+  never overrides a cell the corpus attests. A higher tier's file adds verdicts, and the
+  cell row of each takes the tier of the store that holds it. Verdicts carry no
+  identifier and stack by value.
+files: [".lectkit/cell_verdicts.yaml"]
+lists:
+  verdicts: {key: null}

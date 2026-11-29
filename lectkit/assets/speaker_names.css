@@ -1,0 +1,10 @@
+/* Speakers' names behind a reveal. The names are in the page; this only decides whether
+   they are displayed. With no script every name stays hidden. */
+.speaker-name .sn-shown { display: none; }
+.speaker-name .sn-hidden { cursor: pointer; border-bottom: 1px dotted currentColor; font-style: italic; opacity: .8; }
+:root[data-speaker-names="show"] .speaker-name .sn-shown,
+.speaker-name.sn-reveal .sn-shown { display: inline; }
+:root[data-speaker-names="show"] .speaker-name .sn-hidden,
+.speaker-name.sn-reveal .sn-hidden { display: none; }
+.sn-toggle { font: inherit; font-size: .85rem; margin: .4rem 0; cursor: pointer; }
+.sn-toggle[aria-pressed="true"] { font-weight: 600; }

@@ -1,0 +1,10 @@
+format: site-shell
+description: >-
+  The shell around a store's rendered site: the header every reading page shares, the home
+  page's list of pages, whether inline styles and scripts are made smaller, and what a
+  reader needs to install the site and keep it for use with no connection. Every word of
+  it is the store's. Read by lectkit/shell.py, where the fields are set out.
+files: ["render/shell.yaml"]
+lists:
+  header/navigation: {key: key}
+  offline/packs: {key: id}

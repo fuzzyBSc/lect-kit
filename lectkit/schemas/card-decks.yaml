@@ -1,0 +1,9 @@
+format: card-decks
+description: >-
+  The decks of a store's flashcards: each deck's id, name and description, whether it is
+  published and offered as a package, the chapters that teach it, and what becomes of a
+  card whose sound may not be published. Read by lectkit/pages/cards.py, where the fields
+  are set out.
+files: ["cards/decks.yaml"]
+lists:
+  decks: {key: id}

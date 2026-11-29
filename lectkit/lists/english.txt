@@ -1,5 +1,6 @@
-# Shared English list, version 1 (lectkit/shared_lists.py). Ordinary English, code words and
-# project wording that the tiers had already granted lect-kit, merged into one list.
+# Shared English list (lectkit/shared_lists.py): ordinary English and code words, one item per line.
+# Only English goes here. A name, a source, a file path or a project's wording is not English and is never added.
+# The English words that make up tier names are ordinary English and may be here.
 0 0
 0 1
 0 3
@@ -8,7 +9,6 @@
 1 2
 100
 2 4
-2026 11 07
 3 4
 3 5
 4 5
@@ -70,7 +70,6 @@ before
 behind
 belonging
 below
-benjamin carlyle
 best
 between
 big
@@ -131,7 +130,6 @@ copy
 copyright
 core
 corpus
-corpus sources id work yaml
 correction
 correspondence
 correspondences
@@ -139,8 +137,6 @@ count
 counts
 cover
 coverage
-culturally sensitive
-custodian s ruling 2026 11
 cut
 data
 date
@@ -160,7 +156,6 @@ dialects
 dir
 direction
 disk
-docs classification md
 don t
 done
 down
@@ -213,10 +208,7 @@ fragment
 fresh
 from
 functions
-gby
 general
-general paradigm historical_spelling_laves1929 yaml
-general paradigm historical_spelling_milson1850s yaml
 get
 gitignore
 give
@@ -227,29 +219,16 @@ grammar
 group
 grow
 guides
-gumbaynggirr
-gumbaynggirr lect gby
-gyy
-gyy general
-gyy general paradigm historical_spelling_laves1929
-gyy general paradigm historical_spelling_laves1929 yaml
-gyy general paradigm historical_spelling_milson1850s
-gyy general paradigm historical_spelling_milson1850s yaml
 hand
 hands
 hang
 having
 head
 headword
-held in a higher tier
 help
 here
 hide
 historical
-historical_spelling_laves1929
-historical_spelling_laves1929 yaml
-historical_spelling_milson1850s
-historical_spelling_milson1850s yaml
 hit
 hold
 home
@@ -273,14 +252,12 @@ insert
 inside
 into
 is a named list of
-is in other published works
 is not one of the
 is written out in full
 issue
 it
 it is held as a
 it is keyed on the
-it project custodian s ruling
 joint
 kind
 know
@@ -292,7 +269,6 @@ large
 later
 leave
 lect
-lect gby
 lect kit
 lects
 left
@@ -332,13 +308,11 @@ marking
 match
 matches
 max
-mcmaster1929
 meaning
 means
 measured
 mechanism
 members
-men s and women s
 merges
 message
 method
@@ -395,26 +369,11 @@ other
 other side
 out
 outside
-over gyy general paradigm historical_spelling_laves1929
-over gyy general paradigm historical_spelling_milson1850s
 own
 owner
 pairs
 para
 paradigm
-paradigm constructions yaml
-paradigm historical_spelling_gunther1838 yaml
-paradigm historical_spelling_laves1929
-paradigm historical_spelling_laves1929 yaml
-paradigm historical_spelling_mcmaster1895 yaml
-paradigm historical_spelling_mcmaster1929 yaml
-paradigm historical_spelling_milson1850s
-paradigm historical_spelling_milson1850s yaml
-paradigm historical_spelling_ridley yaml
-paradigm lexicon nouns yaml
-paradigm lexicon verbs yaml
-paradigm noun cases yaml
-paradigm noun slots yaml
 part
 part_of_speech
 partial
@@ -440,8 +399,6 @@ primary
 prior
 problem
 project
-project custodian s ruling 2026
-project custodian s rulings 2026
 pronoun
 proposed
 provenance
@@ -477,7 +434,6 @@ reply
 required
 requires
 rest
-restricted word
 restrictive
 result
 returning
@@ -494,9 +450,6 @@ rules
 ruling
 run
 running
-s identifier in that work
-s ruling 2026 11 08
-s ruling 2026 11 09
 said
 say
 says so
@@ -536,7 +489,6 @@ spelling
 split
 stacked
 staged
-staged_tier_label
 stamp
 stand
 standard
@@ -577,10 +529,10 @@ that a
 the model of the language
 the other side
 the rule that made it
+the same way as a
 then
 there
 this
-this word is in other
 three
 thumb
 tier
@@ -597,8 +549,6 @@ turn
 two
 type
 uncle
-uncle fred reece
-uncle fred reece glosses it
 undecided
 under
 unit
@@ -628,7 +578,6 @@ what
 what a
 when
 where
-where this word is in
 where to
 which
 who
@@ -642,7 +591,6 @@ will
 win
 with
 word
-word is in other published
 word or a rule that
 word s identifier in that
 words
@@ -654,3 +602,24 @@ y n
 yaml
 yes
 zero
+blue
+branch
+member
+butterfly
+edge
+may
+medial
+mod
+overrides
+segment
+syllable
+units
+universal
+vowel
+culturally sensitive
+held in a higher tier
+men s and women s
+restricted word
+staged_tier_label
+paradigm constructions yaml
+paradigm noun cases yaml

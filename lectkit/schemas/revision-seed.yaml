@@ -1,0 +1,8 @@
+format: revision-seed
+description: >-
+  Earlier revision history carried forward into a store: for each guide, the dates, labels
+  and section names of the revisions made before the store's own change history begins.
+  It holds no commit identifier and no earlier text. Read by lectkit/revisions.py.
+files: ["render/revision_seed.yaml"]
+lists:
+  entries: {key: guide}

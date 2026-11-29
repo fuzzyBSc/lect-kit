@@ -1,0 +1,9 @@
+format: entry-spellings
+description: >-
+  Which of a store's spelling registers are published under dictionary entries as earlier
+  spellings of the entry's word, the label and year each is cited by, the lects each
+  records, and the reasoned exclusions that keep another word's spelling off an entry.
+  Read by lectkit/guide_extras.py, where the fields are set out.
+files: ["render/entry_spellings.yaml"]
+lists:
+  sources: {key: prefix}

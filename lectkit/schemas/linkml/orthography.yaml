@@ -1,0 +1,31 @@
+id: https://lect-kit.example/schemas/orthography
+name: orthography
+title: Modern orthography
+description: >-
+  The units a lect's modern spelling is written in, and the conventions a tool needs to
+  split, mark and match written forms. Nothing in the kit hard-codes a spelling system;
+  every tool that splits a word into graphemes reads this file.
+prefixes:
+  linkml: https://w3id.org/linkml/
+  lectkit: https://lect-kit.example/schemas/
+default_prefix: lectkit
+imports: [linkml:types, lectkit]
+classes:
+  OrthographyFile:
+    tree_root: true
+    attributes:
+      graphemes: {range: Grapheme, multivalued: true, inlined_as_list: true, required: true}
+      break_marker: {range: string}          # written inside a word to split a would-be digraph
+      segment_markers: {range: string, multivalued: true}
+      fold: {range: Folding}
+      notes: {range: text}
+  Grapheme:
+    attributes:
+      grapheme: {range: form, required: true}   # the join key for layers
+      kind: {range: string}                    # the project's own label, such as a sound class
+      notes: {range: text}
+  Folding:
+    description: Whether matching treats letters differing only in case or combining marks as the same.
+    attributes:
+      case: {range: boolean}
+      marks: {range: boolean}

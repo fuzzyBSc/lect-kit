@@ -1,0 +1,5 @@
+format: lect-phonology
+description: >-
+  One lect's sounds and spelling: its graphemes, vowels, consonants and the sequences it
+  allows. Lists hold plain values and stack.
+files: ["paradigm/lects/*/phonology.yaml"]

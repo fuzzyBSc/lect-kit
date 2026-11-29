@@ -12,6 +12,12 @@ directories:
     holds: recorded evidence
   - path: guides
     holds: published writing built from the model and the evidence
+  - path: cards
+    holds: flashcards as plain text; note types, notes and decks
+    every_file_has_a_format: true
+  - path: media
+    holds: recorded and synthesised clips, and the manifest that says which may be published
+    every_file_has_a_format: true
   - path: render
     holds: page wording and labels for the kit's renderers, one file per page
     every_file_has_a_format: true

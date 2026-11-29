@@ -1,0 +1,14 @@
+format: corpus-map
+description: >-
+  A store's map of its corpus: which reader each document gets, the notations its
+  transcribers wrote in, the lect each label names, and under `layers` how the store
+  writes its own analysis beside a recorded unit (the block marker and its fields, the
+  project section, its tables and columns, and the values that mark a word or withhold a
+  lect), and under `gaps` how a document marks a stretch written with a redaction or a
+  substitute. A higher tier adds rules and notations, joining on `id`; `layers` and
+  `lect_labels` are mappings a higher tier adds keys to, and every other list stacks by
+  value. The fields are set out at the top of lectkit/corpus_readers.py.
+files: [".lectkit/corpus.yaml"]
+lists:
+  documents: {key: id}
+  notations: {key: id}

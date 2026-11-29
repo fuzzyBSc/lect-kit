@@ -1,9 +1,6 @@
 # lect-kit
 
-Data structures and tools for checking a model of a language against what its speakers
-were recorded saying. It grew out of work on one group of Aboriginal languages and is
-being generalised so other languages' projects can use it. It holds no community's
-language.
+Tools for organising a language's knowledge for publication.
 
 Each community keeps its own recordings, model and teaching materials in its own
 repository and uses lect-kit for the structures and the checks.

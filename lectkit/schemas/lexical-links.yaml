@@ -1,0 +1,7 @@
+format: lexical-links
+description: >-
+  Claims that a word of one lect corresponds to a word of another. The file names the two
+  lects, and its name carries the pair. Links carry no identifier and stack by value.
+files: ["paradigm/links/lexical_*.yaml"]
+lists:
+  links: {}

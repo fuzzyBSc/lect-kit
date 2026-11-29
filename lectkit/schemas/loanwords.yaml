@@ -1,0 +1,9 @@
+format: loanwords
+description: >-
+  Words taken from another language, in lists by kind, each identified by `loan_form`,
+  and under `adaptation_rules` the rules by which a sound of the source language is
+  adapted.
+lists:
+  community_loans: {key: loan_form}
+  post_contact_items: {key: loan_form}
+  loan_verbs: {key: loan_form}

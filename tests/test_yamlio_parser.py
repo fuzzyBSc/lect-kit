@@ -47,12 +47,14 @@ def _sig(n):
 
 @pytest.mark.skipif(not getattr(yaml, "__with_libyaml__", False), reason="no libyaml here")
 def test_the_c_parser_reads_a_file_as_the_pure_parser_does():
+    """@AC-layered_files-19"""
     assert issubclass(yamlio.DataLoader, yaml.CSafeLoader)
     assert yaml.load(TEXT, Loader=yamlio.DataLoader) == yaml.load(TEXT, Loader=Pure)
     assert _sig(yaml.compose(TEXT, Loader=yamlio.DataLoader)) == _sig(yaml.compose(TEXT, Loader=Pure))
 
 
 def test_the_yaml_rules_hold_under_the_fast_parser():
+    """@AC-layered_files-20"""
     d = yamlio.load(TEXT)
     assert d["words"] == ["yes", "no", "on", "off", True, "2026-11-10"]
     with pytest.raises(yamlio.YamlError):

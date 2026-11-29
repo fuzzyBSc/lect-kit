@@ -1,0 +1,7 @@
+format: closed-paradigms
+description: >-
+  Paradigms of closed word classes, which are listed and not generated. The paradigm list
+  holds families identified by `family`; a family's `cells` maps each cell to the lexeme
+  that fills it. Any other section is kept as it is written.
+lists:
+  pronoun_paradigm: {key: family}

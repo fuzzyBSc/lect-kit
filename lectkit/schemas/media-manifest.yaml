@@ -1,0 +1,15 @@
+format: media-manifest
+description: >-
+  The clips a store holds under media/: for each, its file, whether it is a recording or
+  synthesised, whose voice it is or what made it, the word or sentence it says, and its
+  tier; and for each voice, whether that person has said it may be heard on a published
+  site. A clip is named by its id or by its file's name, so no two clips share either. No
+  audio file reaches a rendered site without a row here that allows it. And the pictures
+  it holds there: for each, its file, its tier and who made it or where it came from. A
+  picture reaches a site only by a row here, and only where its file carries a
+  description of what it shows. Read by lectkit/media.py, where the fields are set out.
+files: ["media/manifest.yaml"]
+lists:
+  voices: {key: id}
+  clips: {key: id}
+  pictures: {key: id}

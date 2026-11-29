@@ -37,17 +37,28 @@ class FormatWords:
     keys: frozenset[str] = frozenset()                     # declared field names
     values: dict[str, frozenset[str]] = field(default_factory=dict)  # field -> enum values
     patterns: dict[str, tuple] = field(default_factory=dict)  # field -> patterns of its format types
+    enum_values: frozenset[str] = frozenset()                # every declared enumeration value
 
     def all_words(self) -> set[str]:
-        return set(self.keys) | {v for vs in self.values.values() for v in vs}
+        return set(self.keys) | {v for vs in self.values.values() for v in vs} | set(self.enum_values)
 
     def is_key(self, k: object) -> bool:
-        return isinstance(k, str) and k in self.keys
+        return isinstance(k, str) and (k in self.keys or self.is_identifier(k))
+
+    def is_identifier(self, v: object) -> bool:
+        """A name with an underscore that the schemas declare, as a field name or as an
+        enumeration value, wherever a store writes it: as a key, or as a value naming that
+        field or value (`table: noun_slots`, `statuses: {not_confirmed: ...}`). Such a name
+        is the kit's identifier, not knowledge (project custodian's ruling, 2026-11-13)."""
+        return isinstance(v, str) and "_" in v and (
+            v in self.keys or any(v in vs for vs in self.values.values()) or v in self.enum_values)
 
     def is_value(self, own: object, v: object) -> bool:
         if isinstance(own, str) and isinstance(v, str) and any(
                 rx.fullmatch(v) for rx in self.patterns.get(own, ())):
             return True                   # a hash: no knowledge in it
+        if self.is_identifier(v):
+            return True
         return isinstance(own, str) and isinstance(v, str) and v in self.values.get(own, ())
 
 
@@ -80,7 +91,8 @@ def load(schema_dir: Path | None = None) -> FormatWords:
             values[name] = frozenset(vs)
     # A field is format-typed only if every range declared for it is a non-material type.
     patterns = {n: tuple(fmt[r] for r in rs) for n, rs in slots.items() if rs and rs <= set(fmt)}
-    return FormatWords(frozenset(slots), values, patterns)
+    return FormatWords(frozenset(slots), values, patterns,
+                       frozenset(v for vs in enums.values() for v in vs))
 
 
 def conflicts(reg, words: FormatWords | None = None) -> list[str]:

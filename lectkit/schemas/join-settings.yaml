@@ -1,0 +1,22 @@
+format: join-settings
+description: >-
+  A store's settings for the join stage of the database build: the grounds, beyond the
+  kit's own, on which a corpus token is read as a lexeme. Each ground reads one habit of
+  the store's transcribers or one field of its catalogue, and names the `method` it is
+  recorded under. `closed_classes` lists parts of speech whose lexeme holds a spelling.
+  `twins` pairs document rules (`from`, `to`) whose units at one source and second are
+  two records of one line. `restored` gives a token `mark`, the endings to `append` and
+  the parts of speech (`pos`) the restored word may be. `case` reads capitals as names.
+  `loose_break` asks a spelling again without the break marker. `uncertain` gives a
+  `pattern` for a stretch that marks an unsettled sound and the `readings` of each, and
+  `arms`, the mark between several hearings of one word, each of which is read so too.
+  `homographs` keeps a spelling lexemes of one headword build from being settled between
+  them by cuts. `wordlist_gloss` names the word-list document `rules` whose gloss of a
+  word is compared with its lexeme's senses (`most`, `stop`, `strip`, `stem`, `shortest`).
+  `constructions` names the catalogue field that lists a fixed expression's `lexemes`
+  and the role field that lists the `cells` it needs. `sequences` names the model's
+  sequence list for each of a word's `positions`, the kinds of sound whose unlisted pair is
+  `impossible`, and the `reason` written on the cell. The fields are set out at the top
+  of lectkit/stages/join.py. A setting it doesn't read stops the build.
+files: [".lectkit/join.yaml"]
+lists: {}

@@ -1,0 +1,19 @@
+format: read-aloud
+description: >-
+  Reading a store's pages aloud: every word the control shows, the system voices to prefer,
+  what on a page is skipped or is never lect material, how long a pause is, what the voice
+  says in place of what is written, how a table is read, and which pages get the control.
+  Every word of it is the store's. Read by lectkit/read_aloud.py, where the fields are set
+  out.
+files: ["render/read_aloud.yaml"]
+lists:
+  voices: {}
+  root: {}
+  place: {}
+  skip: {}
+  not_lect: {}
+  say: {key: match}
+  pages/skip: {}
+  marks/within: {}
+  parts/each: {}
+  parts/place: {}

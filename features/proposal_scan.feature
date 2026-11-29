@@ -75,10 +75,10 @@ Feature: Proposal scan
 
   @AC-proposal_scan-10
   Scenario: Only a verdict in the fixed shape crosses back
-    Given a screen answers with an extra field, free text, the wrong tier or tree, an outcome of clear, a hold with no locations, locations on a no match, or a location that carries text, isn't a path in the proposed tree or has a line below 1
+    Given a screen answers with an extra field, free text, the wrong tier or tree, an outcome of clear, a hold with no locations, locations on a no match, or a location that carries text, isn't a path in the proposed tree or has a line below 0
     When the runner reads the answer
     Then the answer is refused
-    And a verdict in the fixed shape is accepted unchanged
+    And a verdict in the fixed shape is accepted unchanged, one naming line 0, a file's name, included
 
   @AC-proposal_scan-11
   Scenario: Evidence names the tree and the state of the higher stores
@@ -120,7 +120,7 @@ Feature: Proposal scan
     Given fx-a's layer of lexicon/fx-nouns.yaml adds an entry fx-open lacks
     When fx-open stages the same entry in its own copy of that file
     Then fx-a holds the copied lines, as it would in any other file
-    And an identifier fx-a's layer writes to attach to an fx-open record is fx-a's material, held in fx-open until fx-a releases it
+    And an identifier fx-a's layer writes to attach to an fx-open record is fx-a's material, held in fx-open until fx-a releases it, whether fx-open has staged that record or already committed it (project custodian's ruling, 2026-11-13)
 
   @AC-proposal_scan-17
   Scenario: A screening tier keeps the material it screens with, and never uses a stale copy
@@ -129,3 +129,75 @@ Feature: Proposal scan
     Then the next screen holds that line, because the kept material no longer matches fx-a's files
     And the kept material is only ever in fx-a's own git folder, never in a working tree or a lower store
     And a damaged copy is worked out again rather than trusted
+
+  @AC-proposal_scan-19
+  Scenario: A screen builds a released lexeme's forms itself, and keeps them by what they were built from
+    Given fx-a releases "lexeme:stemA-lex" to fx-open, and fx-open's staged tree holds the lexeme and a line with one of its forms
+    When fx-open's proposal is screened
+    Then the forms are built inside fx-a's screen, from the paradigm of the staged tree composed with fx-a's layers, and no store's database is read or written
+    And the line with the form is not held, while a line with the free word is
+    And fx-a's git folder keeps the built forms under a key made from the content of every paradigm file the build read and the generator's version, so a second screen doesn't build them again
+    And changing a paradigm file changes the key and the forms are built again, while changing any other file does not
+    And a verdict lists each lexeme release that applied to nothing by tier, line and reason, and the hook prints one line for each naming the accepted-matches file
+
+  @AC-proposal_scan-20
+  Scenario: A tier's release of its own material holds in every screen of the tier it names
+    Given a register where fx-a sees fx-open, fx-b sees both, and fx-c sees all three
+    And fx-a releases a text of its own material to fx-open in its .lectkit/accepted_matches.yaml, and grants fx-open a shared list by "list:<name>"
+    And fx-open's staged tree has a line holding only that text and a line holding only an entry of the list that fx-a's material holds
+    When fx-open's proposal is screened for fx-a, for fx-b and for fx-c
+    Then neither line is held in any of the three screens, because a release is the releasing tier's decision about its own material, honoured wherever that material is hidden from fx-open
+    And with the release taken out, both lines are held in all three screens, naming fx-a
+
+  @AC-proposal_scan-21
+  Scenario: A release never covers another tier's material
+    Given fx-a releases a text and a shared list to fx-open, and fx-b's material holds the same text and the same list entry
+    When fx-open's proposal is screened for fx-b and for fx-c
+    Then both lines are held, naming fx-b and fx-a, because fx-a's release covers only fx-a's material
+    And once fx-b releases them to fx-open as well, neither line is held
+
+  @AC-proposal_scan-22
+  Scenario: A draft releases nothing in any screen
+    Given fx-a drafts a text of its own material for fx-open in its .lectkit/proposed_grants.yaml and doesn't release it
+    When fx-open's proposal is screened for fx-a, for fx-b and for fx-c
+    Then the line holding the text is held in every screen
+
+  @AC-proposal_scan-23
+  Scenario: A screen in a register of two tiers is unchanged
+    Given a register of fx-open and fx-a only
+    When fx-open's proposal is screened for fx-a
+    Then a line holding a text fx-a released to fx-open, or an entry of a list fx-a granted, isn't held
+    And a line holding a text fx-a only drafted is held
+
+  @AC-proposal_scan-24
+  Scenario: A tier's own kit folder is its material in its own screen too
+    Given fx-a keeps a settings file in its .lectkit/ folder, and fx-open's staged tree has a line copying a value of it
+    When fx-open's proposal is screened for fx-a, for fx-b and for fx-c
+    Then the line is held in all three screens, naming fx-a: a tier's material is the same whichever tier the screen is for
+    And once fx-a releases the value to fx-open, the line isn't held in any of them
+    But fx-a's scan key and anything under its .lectkit/reports/ folder are never its material, in any screen
+
+  @AC-proposal_scan-25
+  Scenario: Granting never creates a finding in another screen
+    Given a register where fx-a sees fx-open and fx-b sees both, and fx-b's material holds a word
+    And fx-open's tree has a line with that word, a line with a word that is only in fx-b's grant file, and a line with a word that is only in fx-b's draft file
+    When fx-b grants both words to fx-a in its .lectkit/accepted_matches.yaml, and drafts the third for fx-open
+    Then the screen for fx-b holds the first line as before, naming only fx-b, and holds neither of the others
+    And the screen for fx-a is as it was before the grant
+    Because a tier's grant, review and draft files are never its material, in its own screen or any above it (project custodian's ruling, 2026-11-13)
+
+  @AC-proposal_scan-26
+  Scenario: A staged media file is screened by its name
+    Given fx-open has a clip staged that isn't text, named for a gloss from fx-a with an underscore in the name
+    When the proposal scan runs for fx-open
+    Then fx-a holds the proposal at line 0 of the clip, its name, and fx-p does not
+
+  @AC-proposal_scan-27
+  Scenario: A commit holds a new allowed use until the tier that owns the term has read it
+    Given tier A's term register restricts a name in one case only
+    When a commit to the open store adds a line that writes the name in another case, and a file whose name writes it
+    Then the screen for tier A holds the commit, naming the line, the file's name and its path, and counts them as uses
+    And once that commit is made, the same lines hold nothing in a later commit, though they move or are spaced differently
+    And a later commit that adds another such line is held for that line only
+    And when an agent acting for tier A has recorded that it read the line, the commit is no longer held
+    And a file that isn't text is new only when its content has changed

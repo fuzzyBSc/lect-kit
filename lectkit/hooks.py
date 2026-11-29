@@ -11,7 +11,7 @@ import subprocess
 from pathlib import Path
 from typing import Callable, Iterable
 
-from lectkit import audience_db, denylist, proposal, tiers
+from lectkit import audience_db, denylist, proposal, scan, tiers
 
 ZERO = "0" * 40
 
@@ -55,6 +55,9 @@ def evidence_problems(register_path: Path, low: str, repo: Path, tree: str) -> l
 def _report(res: proposal.ProposalResult, say: Callable[[str], None], what: str) -> bool:
     """Print a proposal result; True when it passes."""
     for v in res.verdicts:
+        for u in v.get("unapplied", ()):
+            say(f"[NOTE] {what}: screened for {v['screened_for']}: "
+                + scan.unapplied_line(u["tier"], u["line"], u["why"]))
         if v["outcome"] == "hold":
             causes = ", ".join(f"{k} {n}" for k, n in v.get("causes", {}).items())
             say(f"[HOLD] {what}: screened for {v['screened_for']} (held by {causes})")

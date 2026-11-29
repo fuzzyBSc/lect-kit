@@ -1,0 +1,31 @@
+/* The sample lessons: the list, and a lesson's drills one at a time. Colours are the
+   site's own variables. */
+.lkl { max-width: 34rem; margin: 1rem 0; }
+.lkl button { font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
+.lkl button:disabled { opacity: .5; cursor: default; }
+.lkl-lessons { list-style: none; margin: 0; padding: 0; }
+.lkl-lesson { display: block; width: 100%; text-align: left; padding: .7rem .9rem; margin: .4rem 0; }
+.lkl-lesson b { display: block; font-size: 1.1rem; }
+.lkl-lesson span, .lkl-lesson em { color: var(--mute); font-size: .9rem; margin-right: .6rem; }
+.lkl-bar { display: flex; align-items: center; gap: .6rem; margin-bottom: 1rem; }
+.lkl-close { padding: .2rem .6rem; font-size: .85rem; }
+.lkl-progress { flex: 1; display: flex; gap: 2px; }
+.lkl-progress i { flex: 1; height: 6px; background: var(--line); border-radius: 3px; }
+.lkl-progress i.lkl-on { background: var(--accent); }
+.lkl-show { border: 1px solid var(--line); border-radius: 6px; padding: .7rem .9rem; margin: .6rem 0; font-size: 1.25rem; font-weight: 600; }
+.lkl-words { list-style: none; margin: .6rem 0; padding: 0; }
+.lkl-words li { display: flex; gap: .8rem; padding: .25rem 0; border-top: 1px solid var(--line); }
+.lkl-words b { flex: 0 0 40%; }
+.lkl-words span { color: var(--mute); }
+.lkl-prompt { font-weight: 600; }
+.lkl-opt { display: block; width: 100%; text-align: left; padding: .55rem .8rem; margin: .35rem 0; }
+.lkl-opt[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
+.lkl .lkl-good { border-color: var(--att); background: var(--attbg); color: var(--att); }
+.lkl .lkl-bad { border-color: #a3312a; color: #a3312a; }
+.lkl-slots { min-height: 2.8rem; border-bottom: 2px solid var(--line); margin: .6rem 0; }
+.lkl-tile { padding: .35rem .7rem; margin: .2rem; }
+.lkl-feedback { border: 1px solid; border-radius: 6px; padding: .5rem .8rem; margin: .6rem 0; font-weight: 600; }
+.lkl-primary { padding: .55rem 1.4rem; background: var(--head) !important; font-weight: 600; }
+.lkl-table td > small { display: block; color: var(--mute); }
+.lkl-badge { display: block; font-size: .72rem; color: var(--mute); }
+.lkl-badge.lkl-rec { color: var(--att); }

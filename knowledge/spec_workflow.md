@@ -61,13 +61,137 @@ word division is wrong, the correction goes in an analysis block next to the ori
 with a date and a reason. The analysis layer can also say which word a token is, and
 which role it plays in a sentence.
 
-The build reads the corpus into three tables in an ephemeral database, rebuilt from
+The build reads the corpus into tables in an ephemeral database, rebuilt from
 the sources on every build and never stored or backed up (`knowledge/spec_storage.md`). They hold documents, utterances
 (with anchor, speaker, lect, text and translation) and tokens (with the written form, a
 normalised matching key and, if known, the lexeme).
 
-Not decided yet: the exact anchor scheme for written sources, and how much of the
-recording metadata is required rather than optional.
+### The corpus stage (built: `lectkit/stages/corpus.py`, `features/corpus_stage.feature`)
+
+The stage has no parser for any one source. A store says how its documents are read in
+two layered files, and the kit supplies a small set of readers by kind of document.
+
+- **The corpus map** (`.lectkit/corpus.yaml`, format `corpus-map`). Rules claim files by
+  path pattern, first match first, and give each a reader. Notations say how a
+  transcriber wrote: what ends a clause, what opens a translation, the marks for a doubted
+  or twice-heard word, the working language. The map also says how the store writes its
+  project layer. Its fields are listed at the top of `lectkit/corpus_readers.py`.
+- **The speakers file** (`corpus/speakers.yaml`, format `speakers`). Who documents name,
+  and whether the corpus records their speech. A name on a line that the file doesn't
+  hold stops the build.
+- **An identification in a document's own frontmatter** (the transcript rule's
+  `identified_field`). A transcriber may write a label where a person is now known. The
+  document lists records of `label`, `speaker` and optionally `from` and `until` in
+  seconds. A line carrying the label whose time falls from `from` up to, and not
+  including, `until` is that speaker's line, by id, by name and for the lect. The line
+  itself isn't edited. Outside the times the label stands as written. A line whose code
+  gives no time is identified only by a record with no times. A line naming several
+  speakers isn't identified this way. (@AC-corpus_stage-60.)
+
+Readers: `record` (one glossed utterance per file), `transcript` (anchored lines),
+`units` (a written document: anchored lines, table rows, or lines labelled as a modern
+reading) and `none` (a document with no recorded speech, with a reason). A file no rule
+claims is still a document, with a reason.
+
+Rules the stage keeps:
+
+- **The record is never changed.** An utterance's text and translation are what the
+  document wrote. The project's reading of a unit (text, gloss, morphemes, lect) sits in
+  columns beside them. A token keeps its written form, and its key comes from the
+  project's reading where there is one.
+- **Words come from modern spelling only.** A transcript or record is in modern spelling.
+  A written unit yields tokens only from a modern reading: a column or labelled line the
+  rule names, or a project reading. Its text in a recorder's spelling is never keyed.
+- **A token is lect material by the orthography.** Its letters must split into the
+  orthography's graphemes. The matching key drops case and segment markers, and keeps the
+  break marker wherever two neighbours would otherwise read as other graphemes.
+  `lectkit.matching.form_key` is the one function every stage keys with.
+- **Not evidence is marked, not dropped silently.** A word the project layer calls
+  unresolved or another lect's stays a token with that status. An analyst's document is
+  read and citable, and its document row says it attests nothing; the rule decides that,
+  never the folder.
+- **Every project record is accounted for.** An `analysis` table holds one row per record
+  with how many rows it reached and, where it reached none, why. Role records go to
+  `role_analysis` at their unit.
+- **Every unit can be cited.** A `citation` table gives each utterance its anchor, the
+  source and place a guide names (a recording and time, or a document and unit), the
+  text in modern spelling, the text as written where that differs, the translation and
+  the project's reading.
+
+Written units are anchored by a caret id at the end of the line. A rule can number units
+that have none, in document order.
+
+A written unit can also be set off by a line that names it, such as a numbered
+heading, with labelled paragraphs under it for its text, modern reading and translation.
+A document's frontmatter can give each section its own lect or speaker, keyed by a word
+its heading holds.
+
+- **A record applies in its own document, or in one neighbour.** Where a record names a
+  unit its own document doesn't hold and exactly one other document in the same folder
+  does, it is applied there and its `analysis` row names that document. Otherwise it is
+  reported as reaching nothing.
+- **The project can withhold a lect.** A block may say a unit attests no lect. The
+  utterance then has no project lect and a flag saying it was withheld, so no value that
+  isn't a lect sits in a lect column.
+- **A work file describes a folder.** A `work.yaml` in a corpus folder gives the work's
+  id, title, author, year and the name a page shows when it cites it. Each becomes a
+  `work` row, and every document under the folder names the nearest one above it. A work
+  file is a layered file: a higher store's file at the same path adds fields to the lower
+  store's, and the audience gets one row for the path, with the tier of the lowest store
+  that holds it.
+
+Guides are checked against these tables by a consumer
+(`lectkit/guide_checks.py`, `features/check_guides.feature`): every citing block must
+resolve to exactly one citable unit, agree with its lect, and rest on a document that
+attests where the store says its kind must.
+
+Not decided yet: how much of the recording metadata is required rather than optional;
+a work's captures and assets as rows; and tiers for spans inside a document, which today
+all take their store's tier.
+
+### Orthography and historical spelling search (built: `lectkit/hgrep.py`, `scripts/hgrep.py`)
+
+Old sources spell a lect in their recorders' own systems. To find a word in them by its
+modern spelling, a search needs every spelling a recorder could have used. Two formats
+carry what that takes, and a search tool, `hgrep`, reads them.
+
+**Orthography** (`paradigm/orthography.yaml`, format `orthography`). The lect's modern
+spelling system, held as data so that no tool hard-codes one:
+
+- `graphemes`: the units of the modern spelling. Each has a `grapheme`, which is the join
+  key when a higher tier adds to the list, and an optional `kind` and `notes`. A word is
+  split longest match first, so a digraph is never read as two letters.
+- `break_marker`: optional text written inside a word to say that letters which could
+  form a digraph are two graphemes. It is never matched itself.
+- `segment_markers`: characters a written form may carry between graphemes, such as a
+  hyphen or a syllable dot. A search allows one, optionally, at each grapheme boundary.
+- `fold`: `case` and `marks`, each true or false. Whether matching ignores letter case
+  and combining marks depends on the writing system. In some systems an accent mark is
+  decoration, while a voicing mark in kana makes a different letter.
+
+**Historical spelling** (`paradigm/historical_spelling_<register>.yaml`, the existing
+format). A register's grapheme rules map `historical` alternatives to `modern` ones, and
+its `word_list` rows give whole forms the rules miss. A segment marker at either edge of
+a rule's value marks where in a word the rule applies, and isn't matched. A rule that
+states an empty `modern` is skipped on purpose. The search reads only the fields the
+schema declares.
+
+**Search.** For a word in modern spelling, the tool splits the word into graphemes. At
+each position it offers the modern grapheme, plus every historical spelling that a rule
+maps from a run of graphemes starting there, so one rule can cover a sequence. Any
+word-list form for the whole word is offered beside the result. Positional contexts on
+rules are ignored, so the search would sooner over-generate and miss nothing. A hit
+points to a line to read. It isn't a citation.
+
+Each file is searched with the register named by a folder on its path, innermost
+first. A register with no year in its name covers that recorder's dated folders. A
+file that matches no register is searched with the union of all of them. Registers and
+the orthography are composed for the audience the search runs as (layered files in
+`knowledge/spec_classification.md`), so a higher tier's additions are used only there.
+
+Not decided yet: whether a register may declare the paths it covers instead of relying
+on folder names, and whether syllabifiers and normalisers will share the orthography
+format.
 
 ## 2. Paradigm
 

@@ -1,0 +1,8 @@
+format: lect-lexicon
+description: >-
+  One lect's own register of lexemes. The file names its lect at the top, and each word is
+  identified by its `id`. Senses stack by value.
+files: ["paradigm/lects/*/lexicon.yaml"]
+lists:
+  words: {key: id}
+  words/senses: {}

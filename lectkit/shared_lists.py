@@ -1,14 +1,15 @@
-"""Shared lists a tier can grant by reference: one versioned list of ordinary English and
-project wording, approved once, granted in one line.
+"""Shared lists a tier can grant by reference: one list of ordinary English and code words,
+approved once, granted in one line.
 
-Project custodian's ruling, 2026-11-09 (knowledge/spec_classification.md, "One shared English
-list, granted by version"):
+Project custodian's rulings, 2026-11-09 and 2026-11-29:
 
-- lect-kit keeps each version as a file in `lectkit/lists/<name>.txt`, one item per line. A
-  version never changes once a tier grants it; a change is a new version.
-- A tier grants a version by writing `list:<name>` as an item under the lower tier, in its own
-  `.lectkit/accepted_matches.yaml`. The project custodian approves each version for every
-  tier.
+- lect-kit keeps each list as a file in `lectkit/lists/<name>.txt`, one item per line. There
+  is one English list, `english`, and it holds ordinary English and code words only. A name,
+  a source, a file path or a project's own wording is never put in a shared list: lect-kit
+  holds no project's material.
+- A tier grants a list by writing `list:<name>` as an item under the lower tier, in its own
+  `.lectkit/accepted_matches.yaml`. A change to a list is a change to every grant of it, so the
+  project custodian approves it for every tier.
 - The kit can't release a restricted word this way: every audience build refuses to run while
   any tier's term register matches an entry of any list.
 """
@@ -36,8 +37,15 @@ def load(name: str, list_dir: Path | None = None) -> list[str]:
     p = (LIST_DIR if list_dir is None else list_dir) / f"{name}.txt"
     if not p.is_file():
         raise ListError(f"no shared list {name!r}")
-    return [s.strip() for s in p.read_text(encoding="utf-8").splitlines()
-            if s.strip() and not s.lstrip().startswith("#")]
+    out = []
+    for n, s in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):
+        s = s.strip()
+        if s.startswith("-") or s.endswith("-"):
+            raise ListError(f"{p.name}:{n}: an entry can't begin or end with a hyphen; it would "
+                            f"release the whole word, not a bound form")
+        if s and not s.startswith("#"):
+            out.append(s)
+    return out
 
 
 def expand(items: list[str], list_dir: Path | None = None) -> list[str]:

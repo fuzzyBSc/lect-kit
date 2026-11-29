@@ -1,0 +1,9 @@
+format: site-walkthrough
+description: >-
+  A page that walks a reader through a store's rendered site, feature by feature: what
+  each part is for, who it suits, where it is and what to try first. Every word of it is
+  the store's, and a feature whose page isn't on the site is left out. Read by
+  lectkit/shell.py, where the fields are set out.
+files: ["render/walkthrough.yaml"]
+lists:
+  doors: {key: key}

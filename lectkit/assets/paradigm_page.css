@@ -1,0 +1,60 @@
+/* A paradigm page: the list of lexemes beside the chosen lexeme's tables. Colours are the
+   site's own variables. The status classes are the join stage's status names. */
+.lkp { display: flex; gap: 1.2rem; align-items: flex-start; margin-top: 1rem; }
+.lkp-side { flex: 0 0 15rem; position: sticky; top: .5rem; max-height: 92vh; display: flex; flex-direction: column; }
+.lkp-side input { font: inherit; padding: .3rem .5rem; border: 1px solid var(--line); background: var(--bg); color: var(--fg); width: 100%; }
+.lkp-filter { display: flex; flex-wrap: wrap; gap: .25rem; align-items: center; margin-top: .4rem; font-size: .8rem; }
+.lkp-f { font: inherit; font-size: .78rem; padding: .1rem .45rem; border: 1px solid var(--line); background: var(--bg); color: var(--fg); cursor: pointer; }
+.lkp-f[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+#lkp-count { margin: .4rem 0 .2rem; font-size: .8rem; }
+#lkp-list { list-style: none; margin: 0; padding: 0; overflow-y: auto; border: 1px solid var(--line); }
+#lkp-list button { display: block; width: 100%; text-align: left; font: inherit; padding: .35rem .5rem; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--fg); cursor: pointer; }
+#lkp-list button:hover { background: var(--head); }
+#lkp-list button.lkp-on { background: var(--head); box-shadow: inset 3px 0 0 var(--accent); }
+.lkp-hw { display: block; font-weight: 600; }
+.lkp-gl { color: var(--mute); font-size: .85rem; }
+#lkp-list .lkp-gl { display: block; font-size: .78rem; }
+.lkp-badge { display: inline-block; font-size: .68rem; font-weight: 600; padding: 0 .3rem; border: 1px solid var(--line); border-radius: 3px; color: var(--mute); vertical-align: middle; }
+.lkp-ev { color: var(--accent); }
+.lkp-main { flex: 1 1 auto; min-width: 0; }
+.lkp-head { display: flex; flex-wrap: wrap; gap: .3rem .8rem; align-items: baseline; }
+.lkp-head h2 { margin: 0; border: 0; padding: 0; }
+.lkp-meta { margin: .15rem 0; font-size: .88rem; }
+.lkp-evidence { border-left: 3px solid var(--accent); background: var(--head); padding: .5rem .8rem; margin: .8rem 0; font-size: .88rem; }
+.lkp-meanings { font-size: .9rem; padding-left: 1.2rem; }
+.lkp-main h3 { margin: 1.4rem 0 .4rem; font-size: 1rem; }
+.lkp-group { margin-top: 1.2rem; }
+details.lkp-group summary { cursor: pointer; font-weight: 600; margin-bottom: .4rem; }
+.lkp-table th { font-weight: 400; color: var(--mute); }
+.lkp-table thead th { font-weight: 600; color: var(--fg); }
+.lkp-cell { font: inherit; font-weight: 600; background: none; border: 0; padding: 0; color: inherit; cursor: pointer; text-align: left; }
+.lkp-cell:hover, .lkp-cell:focus-visible { text-decoration: underline dotted; }
+.lkp-gloss, .lkp-none { color: var(--mute); font-size: .85rem; }
+.lkp-mark { display: inline-block; font-size: .7rem; font-weight: 600; padding: 0 .3rem; border-radius: 3px; background: var(--head); color: var(--mute); white-space: nowrap; }
+.lkp-alt-rec { display: block; font-size: .72rem; color: var(--accent); }
+td.lkp-s-attested { background: var(--attbg); }
+td.lkp-s-attested .lkp-cell, td.lkp-s-attested .lkp-mark { color: var(--att); }
+td.lkp-s-unexamined .lkp-cell, td.lkp-s-unattested .lkp-cell { font-weight: 400; }
+td.lkp-s-impossible, td.lkp-s-not_predicted { color: var(--mute); }
+td.lkp-s-impossible .lkp-cell { text-decoration: line-through; font-weight: 400; }
+.lkp-detail { position: sticky; bottom: 0; margin-top: 1rem; padding: .7rem 1rem; background: var(--bg); border: 1px solid var(--line); border-left: 3px solid var(--accent); box-shadow: 0 -2px 10px rgba(0, 0, 0, .08); max-height: 60vh; overflow-y: auto; font-size: .9rem; }
+.lkp-detail h4 { margin: .7rem 0 .2rem; font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; color: var(--mute); }
+.lkp-detail > p { margin: .15rem 0; }
+.lkp-close { float: right; font: inherit; font-weight: 700; background: none; border: 0; color: var(--mute); cursor: pointer; }
+.lkp-note { color: var(--mute); font-size: .85rem; }
+.lkp-steps { margin: .2rem 0; padding-left: 1.4rem; }
+.lkp-rule { color: var(--mute); }
+.lkp-fail { color: var(--accent); }
+.lkp-sub, .lkp-exc { color: var(--accent); margin-left: .2rem; }
+td.lkp-diff { box-shadow: inset 3px 0 0 var(--accent); }
+.lkp-pairs, .lkp-merged { border: 1px solid var(--line); background: var(--head); padding: .4rem .8rem; margin: .6rem 0; font-size: .88rem; }
+.lkp-pairs p { margin: .2rem 0; }
+.lkp-closed .lkp-here { background: var(--head); }
+.lkp-closed th { width: 40%; }
+.lkp-switch { display: block; margin-top: .8rem; font-size: .85rem; color: var(--mute); }
+.lkp-legend { margin-top: 2.5rem; border-top: 1px solid var(--line); font-size: .85rem; color: var(--mute); }
+@media (max-width: 700px) {
+  .lkp { flex-direction: column; }
+  .lkp-side { position: static; flex: none; width: 100%; max-height: none; }
+  #lkp-list { max-height: 35vh; }
+}

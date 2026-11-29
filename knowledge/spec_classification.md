@@ -12,7 +12,7 @@ generated: {by: agent:claude-opus-5.5, at: 2026-11-07T21:00:00+10:00}
 Agent-facing build detail for classification. Carries out `PRINCIPLES.md` §4. The human
 explanation is `docs/classification.md`. If the two disagree, stop and raise it.
 
-The register file, layered files, the audience database, the cross-tier scan, the proposal scan and the commit and push hooks are built so far.
+The register file, layered files, the audience database, the cross-tier scan (with the release of a lexeme's forms), the proposal scan and the commit and push hooks are built so far.
 
 Classification here means who may see something under a community's own rules. It is a
 different thing from evidence quality or review state, and the kit keeps them apart.
@@ -198,6 +198,31 @@ entries:
   `true`/`false` are booleans (so words like `no` and `on` stay text), and dates stay
   text.
 
+### Layered guides (built: `lectkit/guide_layers.py`, `features/guide_layers.feature`)
+
+A guide is layered the same way. A higher tier that adds to a lower tier's guide keeps a
+file at the same path holding only what it adds, so what a lower tier may not hold is
+still kept, and rendered for the readers of the tier it belongs to.
+
+- **Frontmatter only adds.** A field the lower guide lacks is added. A list gains the
+  items it doesn't have. A value both hold must be equal.
+- **The body adds by section.** The layer writes a section's heading and, under it, the
+  blocks and paragraphs it adds. Composing puts them at the end of that section, after
+  everything the lower tiers wrote there, lowest tier first. What a layer writes before
+  any heading goes to the end of the guide's opening. A section the lower guide doesn't
+  have is added after its last section.
+- **Which line is a heading** comes from the store: `sections` in `.lectkit/guides.yaml`,
+  as `{heading}`, a pattern whose first group names the section, or as a list of
+  `{guides, heading}` for a store whose guides open their sections in different ways (the
+  first whose path pattern matches a guide is used). A guide with no pattern opens a
+  section on a markdown heading line. A line inside a fenced block never does.
+- **A layer never changes or reorders lower text.** Nothing can be placed inside a
+  section, only at its end. A layer that adds under a heading the lower guide has twice is
+  an error, since nothing says which.
+- **Where it happens.** The audience's view composes the guide (`lectkit/audience.py`), so
+  every consumer reads one whole guide. A store read alone holds a layer file as it is,
+  and its checks run on the view, not on the store by itself.
+
 ### Formats and schemas (built: `lectkit/formats.py`, `lectkit/schemas/`)
 
 *Project custodian's ruling, 2026-11-08 (R19 as reworded):* how each format layers comes
@@ -278,7 +303,25 @@ material" rule in the audience-database section stays in force.
   tier's own material: identifiers, spellings, glosses and prose. Built in
   `lectkit/format_words.py`: a declared field name is format only where it is a key, and a
   declared value only where it is the whole value of a field whose range is that
-  enumeration.
+  enumeration. That holds in every store, on both sides of a scan. The
+  hidden tier's format words aren't its material, and a lower store's format words in their
+  place are read as `format` and match nothing, whatever a higher tier holds under the same
+  spelling (@AC-cross_tier_scan-38). Their words still stand in the file's run of words for
+  passages.
+- **Settings field names are declared.** A store tells the kit how to build and render in
+  settings files: `render/*.yaml`, `render/pages/*.yaml`, the stage settings under
+  `.lectkit/`, `paradigm/generation-*.yaml` and `corpus/speakers.yaml`. The kit's code reads
+  each field by name, so the names are the kit's. `lectkit/schemas/linkml/settings.yaml`
+  declares them, format by format, with the readers a corpus map may name. A test holds the
+  list to names the kit's code reads, so it can't take in a store's own words
+  (@AC-cross_tier_scan-39). Measured 2026-11-13: with the settings files of a base tier
+  new and undeclared, the kit was held on 23,834 lines, and on 12,889 once the names were
+  declared. What a store writes under a field is still its material. The values left are
+  the store's settings values and page wording (`by: file`, `say: page`), ordinary words
+  its glosses share with kit code, and passages its comments share with the kit's own
+  descriptions. The store grants those or rewords them. Names only are declared so far:
+  this is not yet the field description the rulings above ask for, and the project
+  custodian hasn't been consulted on it format by format.
 - **lect-kit can't declassify on its own.** Project custodian's ruling, 2026-11-08. Every
   audience build first checks that no format word is material in any tier store on this
   machine. If a tier's term register matches a format word, or a restricted tier writes one
@@ -312,15 +355,14 @@ material" rule in the audience-database section stays in force.
   (reason, approver, date per batch) is retired: its metadata was prose that the screen then
   had to clear below. The files are the tier's material like any other.
 - **A text is granted only where the higher tier grants it.** Project custodian's ruling,
-  2026-11-09. A grant to gyy-general releases nothing to lect-kit. What a tier grants holds
+  2026-11-09. A grant to one tier releases nothing to the tiers beside or below it. What a tier grants holds
   every tier below the grantee until it is granted there too. A grant to a tier does hold for
   the tiers that see it (@AC-cross_tier_scan-28).
 - **Tier names are explicit grants.** Project custodian's ruling, 2026-11-09. A tier's name
   is its material like anything else it writes. It reaches a lower tier only by that tier's
   grant (@AC-cross_tier_scan-26). The automatic exemption for registered names, built
   2026-11-08, is withdrawn. Lower tiers avoid writing a higher tier's name where the
-  sentence doesn't need it: gyy-general's eight "held CULTURALLY-SENSITIVE, not cited"
-  notes now say "held in a higher tier". lect-kit's schemas name no project's tiers, and a
+  sentence doesn't need it. lect-kit's schemas name no project's tiers, and a
   classification is any tier of the project's register.
 - **Everything a gendered tier holds is material.** Project custodian's ruling, 2026-11-09.
   The two gendered tiers are screened against in full, research notes included; there is no
@@ -329,13 +371,13 @@ material" rule in the audience-database section stays in force.
 - **A first-pass filter stays inside its tier.** Project custodian's ruling, 2026-11-09. A
   Bloom filter may speed a screen, built with the tier's own secret key and cached by store
   state. It never leaves the tier: an unkeyed filter would let anyone test guessed words.
-- **One shared English list, granted by version.** Project custodian's ruling, 2026-11-09.
-  lect-kit keeps a versioned list of ordinary English and project wording. A tier grants a
-  version in one line. The build refuses a version that any tier's term register matches.
+- **One shared English list.** Project custodian's rulings, 2026-11-09 and 2026-11-29.
+  lect-kit keeps one list of ordinary English and code words. A tier grants it in one line.
+  The build refuses a list that any tier's term register matches.
 - **Gendered tiers hold only what screening needs.** Project custodian's rulings, 2026-11-09.
   The two gendered tiers keep the term register and paradigm layer rows; their research notes
-  live in the anki project's restricted folders. They write no project boilerplate: a ruling
-  is a structured field, not a sentence. The project custodian approves English-list versions
+  live in the project's own restricted folders. They write no project boilerplate: a ruling
+  is a structured field, not a sentence. The project custodian approves changes to the English list
   for every tier, the gendered tiers included, since the build guarantees no entry matches a
   term register.
 - **How the screening-only scope is kept.** The register marks such a tier `scope:
@@ -360,25 +402,102 @@ material" rule in the audience-database section stays in force.
   - Everything a higher tier's layer writes is that tier's material, the identifiers it uses
     to attach to a lower record included. A lower tier may use such an identifier only once
     the higher tier has released it, like any of that tier's material.
+  - **The lower tier holding it is no grant.** Project custodian's ruling, 2026-11-13:
+    "Identifiers held as material by the higher tier need to be granted by that tier. The
+    lower tier can't claim it", and "the lower tier already holding the material is not a
+    grant." A rule that credited such an identifier to the lower store once it had committed
+    the record was built on 2026-11-13 and withdrawn the same day: it let the lower tier's
+    own history act as a grant, so the higher tier was no longer in control of its grants
+    (@AC-proposal_scan-16).
+  - **An attaching identifier is used, then released back** (built: `lectkit/attached.py`,
+    `scripts/attached_identifiers.py`, `features/attached_identifiers.feature`). Project
+    custodian's ruling, 2026-11-14: "Use the identifier then release it back to the lower
+    tier. We're avoiding repeating content that we already agree is general at a higher
+    tier. Identifiers that have a general and a restricted meaning are different since
+    there is higher tier content present. We don't try to evade the classification
+    system. We use the identifier and we release it back without releasing the restricted
+    sense or content."
+    - **How.** The higher tier keeps writing the lower record's identifier to attach to it,
+      and releases that identifier to the lower tier as an ordinary item in its own
+      `.lectkit/accepted_matches.yaml`. A person reads every item first. The kit never
+      writes the release.
+    - **The design that attached by a code is withdrawn.** A proposal of 2026-11-13 had a
+      higher layer name a lower record by a digest of its identifier, so the identifier was
+      never repeated (`design_layer_attachment.md`, now deleted). Attaching by a code would
+      evade the classification system, so there are no digests and no numeric ids.
+    - **The command lists the candidates.** `attached_identifiers.py --register REG --tier
+      T` reads T's store and the stores of the tiers T sees, and writes nothing unless
+      `--out` names a file, under the rule for scan reports. A layered file is a YAML file
+      T holds at a path a lower store also holds, which a kit format or the composed
+      project format map claims; a shared path no format claims is listed as `[UNREAD]`
+      and not read as a layer. Each layered file is composed for T. A record of a keyed
+      list in T's own layer is **attached** when the composition says a lower tier added
+      it, and it is listed under the lowest tier whose layer wrote it, with the file, the
+      list and the line in T's file. A record that joins through `replaces` is listed by
+      the old identifier T writes. A record T itself adds is **added**: higher-tier
+      content is present, so it is listed apart and is never a candidate. A list that
+      stacks by value has no identifiers and contributes nothing.
+    - **What the flag means.** An attached identifier is flagged, and kept out of the
+      proposed release, when releasing its words would release more than the join. Words
+      are compared as the scan compares a released item to a match (`scan.load_accepted`):
+      NFC, case-folded, the runs of letters and digits joined by one space, so hyphens,
+      punctuation and letter case don't count. "Also occurs" means those words are the
+      *whole* of something else T writes as its material: a value, an identifier, a
+      mapping key or a comment in any of T's YAML files (read as the audience database
+      reads T's material, so format words, short values of T's structure fields, a term
+      register's rules, the files T lists as not its material and its grant, review and
+      draft files don't count), other than the identifier of a record that itself
+      attaches; a whole line of one of T's other text files; or text that a rule of T's
+      term registers matches. The identifier of a record T adds elsewhere counts, and so
+      does a field that only refers to the lower record: the kit can't yet tell a
+      reference from content ("Field schemas"). Words that stand inside a longer value
+      don't count, since a release clears its own words and never the longer value. An
+      identifier is also flagged when it can't be a release item: it begins or ends with
+      a hyphen, or begins `lexeme:`. Each flag gives its reason and, where there is one,
+      the file and line of the other place.
+    - **Released, and never screened.** An attached identifier whose words T has already
+      released to the holding tier, or to a tier that tier sees, is marked released and
+      left out of the proposal. A `lexeme:<id>` release doesn't count: it releases forms,
+      not the identifier. An identifier the scan never screens (numbers only, a single
+      letter, under 3 characters) needs no release and is listed as such.
+    - **Output.** The report gives a count line per lower tier and per file, then the
+      lists. `--yaml` prints only the proposed release in the shape of an accepted-matches
+      file: each lower tier with the sorted identifiers that are neither released nor
+      flagged. Exit 0; 1 on an error, which names a tier and a file and never content; 2
+      when a lower store is absent, because an attached identifier may then be missing or
+      listed as added.
+    - **Limits.** Markdown is compared by whole lines only, not by paragraph, frontmatter
+      value or data block. A flag is a prompt for a person, and no flag is not a
+      clearance: the person approving the release still reads every item.
   - File formats combine information so that a higher layer never has to restate what a
     lower tier holds. A format that makes a layer restate a value is a defect in the format.
   - Lower-tier information found inside a higher layer is re-judged through a
     classification review, never settled by which history held it first.
 - **A proposal is always screened as a whole tree.** Project custodian's ruling, 2026-11-10.
   Speed comes from how the screen matches, never from screening only what changed.
-- **English list version 2, and single letters aren't tokens.** Project custodian's
-  rulings, 2026-11-10. english-v2 is english-v1 plus three gloss words (blue, branch,
-  member) that held lect-kit lines, and every tier now grants v2 instead of v1. A run of
+- **Single letters aren't tokens.** Project custodian's ruling, 2026-11-10. A run of
   single letters is never a token match (@AC-cross_tier_scan-34): a phoneme pair such as
   "n i" in a tier's material otherwise held code like `index(b"\n", i)`. A whole value
   equal to the pair is still a match.
-- **Hashes and date-times are format; english-v3.** Project custodian's rulings, 2026-11-10.
+- **Hashes and date-times are format.** Project custodian's rulings, 2026-11-10.
   A line is matched only after its hashes (7 to 64 hex characters with a digit and a
   letter), ISO dates and date-times, and git timestamps are taken out of it
   (`scan.mask_formats`, @AC-cross_tier_scan-35): they can't carry anyone's material, and a
   list of hashes could never be kept in lect-kit. Entries, and so reviews, still key on the
-  line as written. english-v3 is v2 plus "au" and "id", which held commit author lines, and
-  every tier grants it.
+  line as written.
+- **The ruling-citation formula is format.** Project custodian's ruling, 2026-11-30. The
+  words "project custodian's ruling" or "rulings" are masked the same way as a date
+  (@AC-cross_tier_scan-67). A citation says who decided something and is nobody's language
+  or knowledge. Granting each new citation's neighbouring words one at a time could never
+  keep up. The words either side of the formula stay apart, and are screened as usual.
+- **One English list, and English only.** Project custodian's rulings, 2026-11-29: lect-kit
+  must not contain any project's language material, and that requirement comes before a
+  publish. The shared list is `lectkit/lists/english.txt`, one list with no versions, and
+  every tier grants it as `list:english`. It holds ordinary English and code words. The
+  English words that make up tier names are ordinary English and are on it. Names of people,
+  sources and files, other lects' names and a project's classification or ruling wording are
+  not English and are not granted as a list. Where the kit needs such a line, the line is
+  rewritten so it doesn't.
 - **A passage never runs across a table's cell borders.** Project custodian's ruling,
   2026-11-10 (@AC-cross_tier_scan-36). Five words joined across neighbouring cells aren't
   text anyone wrote: a variety cell beside a speaker cell held an ordinary speaker citation
@@ -392,8 +511,8 @@ material" rule in the audience-database section stays in force.
   and `hyperscan`), installed at exact versions with file hashes, under a test that it makes
   no network connection.
 - **Lexicons share one format.** Project custodian's ruling, 2026-11-08. The neighbour-lect
-  word lists (`paradigm/lects/*/lexicon.yaml`) move to the same lexicon schema as the GYY
-  lexicon.
+  word lists (`paradigm/lects/*/lexicon.yaml`) move to the same lexicon schema as the project's
+  main lexicon.
 
 ## Builds are per audience
 
@@ -442,7 +561,7 @@ queries that.
   its `sees` list names. A store in that list that's absent stops the build, because the
   database would then wrongly show material held below as if it weren't.
 - **Two views of each file:**
-  - `source_value`: every scalar, mapping key, comment and line of every file in every
+  - `source_value`: every scalar, mapping key, comment, fence and line of every file in every
     store read, with the store's tier, the file's relative path and the line number. This
     is what a scanner reports against.
   - `model_value`: every value, key and id as the composed model holds it (`Layered
@@ -456,11 +575,120 @@ queries that.
     scalar isn't taken for one.
   - `model_passage` holds every run of 5 consecutive normalised words in a model value,
     so a copied or lightly edited passage still matches.
-- **Kit configuration isn't read.** The audience's own store keeps kit configuration and
-  reports, such as accepted scan matches, in `.lectkit/`. The database doesn't read that
-  folder. Every other store's `.lectkit/` is read like any other folder.
+  - An HTML character code (`&nbsp;`, `&eacute;`, `&#233;`) is read as the character it
+    stands for, in every value, passage and line a rule reads, on both sides of the
+    screen. A code is a way of writing a character and no word of its own: spacing codes
+    between glosses were being counted as words of a shared passage, and a word written
+    with a code for a letter wasn't found. Only a code closed by its semicolon is read.
+    (@AC-cross_tier_scan-65; project custodian's direction, 2026-11-18.)
+- **A file's name is a line of the file.** Every file read from a store, media included,
+  has one more source row: kind `file name`, at **line 0**, holding the file's path in the
+  store with the extension dropped and each underscore read as a space (`/`, `-` and `.`
+  already break words wherever they're written). So a lower store's file and folder names
+  are screened like its lines: a hidden value inside a name, a term from a term register,
+  a passage of five words in one name. A name is its own run of words, and no passage runs
+  from it into the file's first line. A text file's name is never its tier's model
+  material: tiers keep layered files at the same path by design. (`audience_db.name_text`,
+  @AC-audience_db-33, @AC-cross_tier_scan-55 and -59.)
+- **A picture is screened by its name and its description.** *Project custodian's ruling,
+  2026-11-14:* a picture is read by its file name and by the description recorded in the
+  picture file's own metadata, and a picture with no description is rejected by the screen.
+  `lectkit/image_text.py` reads the description without decoding the picture: a JPEG's EXIF
+  ImageDescription field, or a PNG's `Description` text chunk. The description is the
+  picture's one line (line 1): source where the store is screened, and that tier's material
+  where the store is hidden, exactly as a line of a text file is. A picture that carries
+  none, and a picture of a kind whose metadata the kit doesn't read, is recorded in
+  `undescribed_picture`, and in a store being screened it is a finding at line 0, kind
+  `undescribed picture`, for every tier hidden from that store. No release and no review
+  clears it: only a description written into the file does. The description is what the
+  screen sees of the picture, so it has to say everything the picture shows; one written
+  to leave something out evades the screen, and that is the describer's fault, not
+  something the kit can detect. (@AC-audience_db-38, @AC-cross_tier_scan-60.)
+- **A media file is screened by its name.** *Project custodian's ruling, 2026-11-14:* a
+  store may hold media files, and each is presumed to hold what its file name says, so it
+  is screened by the screening of its name. Its bytes are never read as text (a picture's
+  metadata is read for its description, above; its picture data never is). An image,
+  audio or video file (`MEDIA_SUFFIXES`, one list with the media manifest's audio types,
+  @AC-audience_db-35) is counted and recorded in `skipped_file` as before, and:
+  - in a store being screened, its name is the source row above, so a finding names the
+    file at line 0;
+  - in a higher tier's store, its names are that tier's model material, kind `file name`:
+    each folder's name and the file's own (extension dropped, underscores as spaces) is
+    one item, held once per tier. An item is looked for as a hidden value is: whole, as a
+    run of up to 4 words inside a lower line or a lower file's name, and by five-word
+    passage. A top-level folder the kit's layout declares (`lectkit/layout.yaml`, such as
+    `media`) is the kit's word and isn't material. A media file the tier lists in
+    `.lectkit/not_material.txt` adds none (@AC-audience_db-34, @AC-cross_tier_scan-56).
+  - **A folder two tiers both use is the higher tier's item** until that tier releases it
+    to the lower one with one grant, like a field name both write. A lower tier can't
+    release it.
+  - **Releases are unchanged.** A grant or review clears a name's words exactly as it
+    clears the same words in a line (@AC-cross_tier_scan-58).
+  - **The limit: a name that says nothing.** Number runs and single letters are never
+    screened, in a name as anywhere, and a name that is a hash or a date is taken out as a
+    format. A clip named only by a number is therefore screened only through what the
+    media manifest says it says (`media/manifest.yaml`, its `text` and `gloss`), which is
+    YAML and screened like any other file (@AC-cross_tier_scan-57). A clip with such a
+    name and no manifest row is not screened at all.
+  - **The presumption isn't checked.** Nothing listens to a clip or looks at an image, so
+    a file whose content isn't what its name says passes. That is a person's review.
+- **Corpus documents are read by their format.** (`lectkit/corpus_format.py`,
+  @AC-audience_db-42.) A store's corpus map and speakers file say how its corpus
+  documents are written, and those marks are format, as a field name is a YAML file's.
+  In a markdown file under `corpus/`, a tier's material is what its lines say once that
+  format is taken out. The map and the speakers file are the ones the tier reads,
+  composed from its own store and the stores below it.
+  - **What is format:** the lines that open and close the project section; inside it, the
+    heading of a table the map names (a table the map names as `unread`, one the project
+    keeps and the kit reads nothing from, included: @AC-corpus_stage-61; project
+    custodian's direction, 2026-11-19), the header cells that are columns the map names, and
+    the cells of the column that names a row's unit; the text that opens an analysis block,
+    the names of its fields the map names, and the line naming its unit; and by the reader
+    the map gives the file: a unit line's anchor, a speaker attribution whose every name
+    the speakers file holds, a caret anchor at a line's end, the header cells a rule's
+    `columns` name, a label a rule's `parts` name, a record's translation label and
+    analysis heading.
+  - **A generated cell.** A script that fills the analysis tables writes the same sentence
+    into a cell of every row, with one word of its own filled in. A tier lists such
+    sentences in its own `.lectkit/structure.yaml` (`generated_cells`), each with
+    `{name}` at a place a word is filled in and three words or more beside its places.
+    In a row of the section's tables in that tier's own corpus documents, a cell that is
+    the sentence whole is held as what is filled in: the fixed words are format, and the
+    word filled in stays material. A cell that differs by a word, or holds anything more,
+    is material in full, and so is the sentence anywhere but such a cell. A tier declares
+    for its own files only: no lower store's list is read for it (@AC-audience_db-44).
+    *Project custodian's direction, 2026-11-16.* A place written `{name...}` takes one
+    word or more where `{name}` takes one run without a space. The rule is the same: the
+    cell must be the sentence whole, only its fixed words are format, and every word a
+    place takes stays the tier's material and is screened (@AC-audience_db-47). *Project
+    custodian's direction, 2026-11-29.*
+  - **What is not:** everything else. What a unit says, its translation, every other cell of
+    the project's analysis and every line no rule describes stay material in full. Only what
+    the map or the speakers file declares is taken out, so a map that can't be read takes
+    out nothing.
+  - **How a line is held.** A line that is only format is no material. A table row is
+    held as its remaining cells. Any other line is held as it is written, so a copy of
+    the whole line is still found, and its five-word passages are cut from what it says.
+    A line with format in it is a unit or a row of its own and joins no paragraph.
+  - **The lower store is read as before.** Its lines are matched as written, and a term
+    register's rules apply to every line whole.
+  - Kept material depends on those two files in every store the tier reads, so they are
+    part of its key (@AC-audience_db-43).
+  *Project custodian's direction, 2026-11-16, under schemas before grants.*
+- **A tier's kit folder is its material, in every database.** A store's `.lectkit/` folder
+  (kit settings, grants, reviews, drafts) is read like any other folder, the audience's own
+  included, so a tier's material is the same whichever audience's database holds it. Two
+  things in it are never read into the audience's own database and are never any tier's
+  material: the scan key (`.lectkit/scan_key`, a secret), and the reports folder
+  (`.lectkit/reports/`), where a scan writes what it found about the stores below. A lower
+  store's reports folder is still read and screened as its source, so it can't hide
+  anything (@AC-audience_db-11). *Project custodian's ruling, 2026-11-13; see
+  "Cross-tier scan", "A tier's material is the same in every screen".*
 - **Store digests.** The database records a digest of every file it read from each store,
-  by path and content, so a later step can tell when a store has changed.
+  by path and content, so a later step can tell when a store has changed. A media file is
+  in it by path and bytes (hashed, never read as text), so renaming a clip makes the
+  database stale and changes the key a screen keeps the tier's material under
+  (@AC-audience_db-36).
 - **Text without letters or digits isn't material.** A line or value with no letter or
   digit in it (a frontmatter fence, a table rule, a code fence) carries no knowledge, so
   it's read as source but never becomes model material.
@@ -493,8 +721,8 @@ queries that.
   it changes the database, but isn't material itself. It applies to the tier's own files
   only. A lower store listing exclusions changes nothing about how it's screened: every
   file in a lower store is read as source, so it's screened whole, including its README,
-  file names and commit messages. Only a higher tier decides what of its own may be
-  looked for below.
+  file names ("A file's name is a line of the file") and commit messages. Only a higher
+  tier decides what of its own may be looked for below.
 - **Structure isn't material.** A tier lists, in its own store
   (`.lectkit/structure.yaml`, as `{fields: [...]}`), the fields whose values are structure
   rather than knowledge: enumerations and bookkeeping such as a status, a type, a tag list
@@ -504,12 +732,125 @@ queries that.
   closed frontmatter block (`---` to `---` at the top) aren't model material; an unclosed
   fence isn't frontmatter. The list is digested, like the
   exclusion list, and isn't material itself.
+- **A declared heading is format.** A store's documents share section headings that its
+  format gives every one of them. The store lists those lines, as written, in the same
+  file (`headings: [...]`). A line of its markdown that is exactly one of them isn't model
+  material. The list is exact and never a pattern: a heading a tier invents is content,
+  and a pattern would clear it. So a higher tier's layer of a guide, which repeats the
+  headings of the sections it adds to, holds no lower line by doing so.
+- **A declared body field is format.** Some documents set out an entry's bookkeeping in
+  the body: a `field: value` line for each entry of a list, or a line of bold labels
+  (`**Part name:** value`). A higher tier's layer that adds entries writes the same lines,
+  and their values are the same few words in every entry, so they held every lower entry
+  that shared one. The store lists those fields in the same file (`body_fields: [...]`).
+  In its markdown, outside frontmatter and data blocks, a line from the margin that is only
+  declared fields and their values isn't model material where every value is 3 words or
+  fewer: one `field: value`, or one or more bold labels each with its value, a label
+  naming the field its words spell in lower case with `_` for each space. A longer value
+  is content and so is its line, as are a line with a label that isn't declared and an
+  indented line. `fields` and `body_fields` are separate lists: neither clears what the
+  other covers. As with every list here, only the tier that holds the material decides,
+  and a lower store's list changes nothing about how it is screened.
+  (`audience_db.body_structure_line`, @AC-audience_db-46, @AC-cross_tier_scan-66; project
+  custodian's decision, 2026-11-27: releasing such values one by one would argue they are
+  general because they are ordinary.)
+- **Where a layer places its units is a join field.** In the frontmatter of a corpus
+  document, the anchors under `layer: follows` and `layer: precedes` (*Layered documents
+  across tiers*) aren't model material. The fills under `layer: fills` always are, and so is every line of the
+  layer's body, the added unit's own anchor with it.
+- **A syllable display spells whole words.** A store may write a line that shows a
+  sentence's words broken into syllables. It declares the display in the same file
+  (`syllable_displays: [{opens, syllable, word}]`: the words such a line opens with, the
+  mark between the syllables of a word and the mark between words). In the store's
+  markdown, a line that opens that way is read with each word's syllables joined, as
+  source and as material alike, so a syllable of a longer word never stands as a word and
+  a one-syllable word still does. A store that declares none is read as written. (Project
+  custodian's ruling, 2026-11-14: a word is released or held as the word it is, not as
+  the syllables a display breaks it into.)
+- **A markdown file is read by its shape.** *Project custodian's ruling, 2026-11-14:* the
+  rule stands as built, with a block's short values looked for inside lower lines as a
+  YAML file's are. Where that holds a lower tier's lines, the higher tier releases the
+  value: "a higher tier releases to a lower tier. A lower tier can't release itself."
+  Where a store's
+  markdown file (`.md`, `.markdown`) holds frontmatter or a data block as
+  `lectkit/guides.py` defines them, the database reads it by that shape, in every tier's
+  copy alike, hidden or lower. Frontmatter is a `---` line at the top closed by another,
+  holding a YAML mapping. A data block is a fenced block whose opening fence names a kind,
+  closed by a bare fence, holding a YAML mapping or list
+  (`audience_db.markdown_shapes`, @AC-audience_db-28 to -32, @AC-cross_tier_scan-50 to -54).
+  - **Values.** Each value is read as a YAML file's is: kept as source under its field at
+    its file line, and model material of the tier that wrote it. A value the kit's schemas
+    fix for its field is format, and a value of 3 words or fewer under a field the tier
+    lists in `.lectkit/structure.yaml` isn't model material, exactly as in a YAML file. A
+    comment inside is read as a YAML comment.
+  - **Keys.** Each key is kept as source at its file line, as a key, or as format where the
+    kit's schemas declare the name. A key of frontmatter or a block is never model
+    material: the fields of a block are its format. So a hidden note's `speaker:` holds no
+    lower key, and no lower line that only shares the key.
+  - **Fence lines.** The opening line with its kind and the closing line are structure:
+    kept as source (kind `fence`), never model material, and never part of a passage.
+  - **Passages.** A passage is cut within one value. A block's words don't join the file's
+    run of words, on either side: no passage runs from one value into the next, from a key
+    into its value, or between the prose and a block, and the prose before and after a
+    block are separate runs.
+  - **What stays prose.** A fence with no kind is code. A block or frontmatter that is
+    never closed, isn't valid YAML (a repeated key included), or holds neither a mapping
+    nor a list is read as lines of prose, fence lines included, as before. So are section
+    headings, and every file that isn't markdown. The kit declares no block kinds and no
+    headings (they are each store's own words), so any fence with a kind is a block and a
+    heading is a line.
+  - **Frontmatter keeps its structure rule.** A listed structure field's line in closed
+    frontmatter isn't model material whatever its length, as before; its nested values
+    follow the 3-word rule.
+  - **Nothing here is a grant.** The same reading applies to both sides. A hidden tier's
+    values are still its material, and hold a lower value or line that equals them, a
+    lower line that names a short one (`token`), and a five-word passage from inside one,
+    until that tier releases them. Term registers apply to a lower block's keys, values
+    and fence lines as to any row. Prose outside blocks is read as before.
+  - **What it gives up.** A hidden tier's word written as a block or frontmatter key is no
+    longer looked for below, except by a term register. A line of a hidden tier's prose is
+    no longer matched whole against a line inside a lower block (it is matched against the
+    value, and by passage). A term pattern written to span a key and its value no longer
+    matches there. A review recorded against a line that is now read as a key and a value
+    no longer covers it, since the reviewed text is now the key and the value.
 - **Term registers are rules.** In a tier's term registers (`terms`), the terms, variants
   and patterns aren't screened as text, since a regular expression read as words is noise.
   The scan applies them as rules against every row of the lower store, reporting a `term`
   match. A register's keys are its format and aren't material either. Everything else in
   a register (labels, notes) stays material, since a label often names or glosses the
   restricted thing.
+- **The screen follows a tier's own recorded exceptions.** A higher tier owns its
+  classification decisions, and the screen carries them out as the register records them
+  (`lectkit/denylist.py`).
+  - An entry's own names, its `id` and its `register_name`, are terms of the entry,
+    matched as whole words under the entry's options as its variants are. They aren't
+    read as material, and neither is a value that names another entry by its id. A name
+    with no letter in it names nothing. In an entry restricted in one case only, a name
+    that is another case of one of the entry's own terms or variants is that term and no
+    second rule, so a lowercase id doesn't undo the exception the tier recorded.
+  - `case_sensitive: true`: the entry's terms match only in the case the register writes.
+  - `enforced: false`: the tier lists the entry and blocks nothing by it. None of its
+    terms is a rule.
+- **An allowed use.** A line that an entry's exception lets through (a case-restricted
+  name written in another case; any term of an entry that isn't enforced) is an *allowed
+  use*: a finding of its own kind, `use`, beside whatever else the line matches. The
+  screen can't tell which sense a word carries, so an exception carries a duty: wherever
+  the restricted sense is written, in any tier, it is written as the register restricts
+  it, or the screen can't see it.
+  - **Where it already stands, nothing holds it.** A scan of a store counts the allowed
+    uses no review covers and lists them by file and line on request
+    (`scan_tiers.py --uses`), for the tier's agents to read each once.
+  - **A new one holds the commit.** In a commit screen, an allowed use on a line the
+    commit adds (a line the file's last committed copy lacks, the name or path of a file
+    the last commit lacks, anything in a changed file that isn't text, or the commit's own
+    message) is held, by file and line, until the tier that owns the term has read it.
+  - **Who reads it.** An agent acting for that tier reads the line. Where it uses the
+    ordinary sense, the agent records a review in that tier's store
+    (`review_finding.py --by agent:<name>`; several ids in one call, checked together
+    before any is written, @AC-scan_review-18), and the commit proceeds. Where it uses the
+    restricted sense, the line is written as the register restricts it, classed or
+    removed. This is the one review an agent may record: every other finding is reviewed
+    by a person. (Project custodian's ruling, 2026-11-16.)
 - **Excluded files are guarded.** An excluded file isn't looked for in lower stores. So a
   tier's pre-commit refuses a commit in which an excluded file holds a term from the
   tier's own term registers (`terms`), naming the file and line only. That catches a
@@ -522,7 +863,7 @@ queries that.
   with more than one document. An alias is read as its anchor's content, recorded once,
   at the anchor's line. A file that isn't UTF-8
   text stops it too, unless it's an image, audio or video file, which is counted and
-  left out. A YAML file that doesn't parse or doesn't compose stops it. Errors name the
+  its bytes left out ("A media file is screened by its name"). A YAML file that doesn't parse or doesn't compose stops it. Errors name the
   store and file, never its content.
 - **The database holds readable restricted text.** It's as restricted as the most
   restricted tier it holds, and it's ephemeral: it's built on request into a path
@@ -537,16 +878,45 @@ store in it for material that store's readers mustn't see.
 - **For each store of tier L** in the database, the hidden tiers are the ones the
   database holds that L doesn't see. Hidden material is every model value, key and id
   those tiers added (at least 3 characters) and every five-word passage cut from it. A
-  YAML file in L's store is read by its keys, scalars and comments, and any other file
-  by its lines. A line **matches** when:
+  YAML file in L's store is read by its keys, scalars and comments, a markdown file's
+  frontmatter and data blocks by their fences, keys, values and comments ("A markdown file
+  is read by its shape"), and anything else by its lines. A line **matches** when:
   - its whole text equals hidden material (`value`);
   - a run of up to 4 words in it equals a hidden value, key or id from structured data,
     such as an id inside a sentence (`token`). Prose lines and paragraphs aren't looked for
     inside other lines, because the words of a heading or a note aren't lexical items.
-    They match whole or by passage; or
+    They match whole or by passage. **A value written as one word is found only where its
+    parts are written joined.** A mark inside a word (a dot, a hyphen, an apostrophe) is
+    part of how the word is spelt, and reading it as a space made one word match any two
+    neighbouring words that end and begin the same way. So where a tier writes a value
+    with no space between two of its parts, a line holds it only where no space stands
+    between those parts in the line either, whatever mark joins them. A value the tier
+    writes with a space is found spaced or joined, as before. This is for values only: an
+    id, a key and a file's name are labels, where a hyphen or a dot often stands for the
+    space a label can't hold, so they are found spaced too. Each tier is judged by its own
+    writings of the item. A whole-line match and a passage are unchanged
+    (@AC-cross_tier_scan-64; project custodian's direction, 2026-11-16. He ruled on
+    2026-11-17 that it holds for every mark and not the dot alone); or
   - a five-word passage equals a hidden one, counting words across line ends, so a
     passage that wraps still matches. The finding is on the line where the passage
     starts (`passage`).
+
+  A file's name is matched the same way, as line 0 of the file, and a hidden media file's
+  names are among the items looked for ("A file's name is a line of the file", "A media
+  file is screened by its name"). A finding at line 0 is about the name.
+- **Structure isn't a copy of a line of prose.** In L's YAML files, a mapping key of 3 words
+  or fewer, and a value that short written under a field the hidden tier lists as structure
+  (`.lectkit/structure.yaml`), match whole only what the hidden tier holds as structured
+  data: a value, key or id. A line of the hidden tier's notes that happens to be the same
+  word or two (a heading, a one-word list item) isn't a lexical item, and a key isn't L's
+  copy of it. Measured 2026-11-13: 64 of 71 lines held in a base tier's new settings files
+  were keys and short values matched against one-word lines of a higher tier's notes, 46 of
+  them one key. The hidden tier's own list decides which fields count; L's list still
+  changes nothing. Everything else about a key or a structure value is screened as before:
+  it matches a hidden value, key or id whole or inside a line, a term from a term register,
+  and a passage. The same words as a line of L's prose, as a longer key, or under a field
+  the hidden tier doesn't list, still match the hidden line
+  (`features/cross_tier_scan.feature` @AC-cross_tier_scan-37).
 - **No exemptions are inferred.** Field names a hidden tier's new records share with the
   stores below (`senses`, `gloss`) match like anything else until a person accepts them.
   An exemption worked out from the lower store would let that store exempt a leaked term
@@ -561,17 +931,116 @@ store in it for material that store's readers mustn't see.
   is X's decision, and every scanner above X can read X's store. So accepted matches and
   reviews are kept in X's own store, and every scan honours them. A finding is cleared
   when every tier whose material it matched has cleared it.
+- **A release holds in every screen of the tier it names.** Said in plain words, since it
+  follows from the two rules above: what tier X releases of its own material to a lower
+  tier L (an item or a shared list in X's `.lectkit/accepted_matches.yaml` under L) applies
+  in every screen of L, whichever tier the screen is for, wherever X's material is hidden
+  from L. A release never covers another tier's material: a line that X's and Y's material
+  both hold is cleared only when X and Y have each released it, and a draft
+  (`proposed_grants.yaml`) releases nothing in any screen (@AC-proposal_scan-20 to
+  @AC-proposal_scan-23). Checked 2026-11-13: the scan reads each hidden tier's accepted
+  matches from that tier's own store in every screen (`scan.scan`, `deciding`), so this
+  already held.
+- **A tier's material is the same in every screen.** *Project custodian's ruling,
+  2026-11-13: ".lectkit is material, but the grants may need to be left out of that".* X's `.lectkit/` folder is X's material in a screen for X as
+  in every screen above X (@AC-proposal_scan-24), except its scan key and its
+  `.lectkit/reports/` folder, which are no tier's material. Before 2026-11-13 the screening
+  tier's own `.lectkit/` was left out of its database, so in a screen for X, X's kit
+  settings, grants and drafts weren't X's material, while in every screen above X they
+  were. X never saw those lines held, so it never decided them, and every higher screen
+  held them as X's undecided material. Measured 2026-11-13 on the kit's own working tree:
+  screened for the base project tier, 982 lines held; screened for the tier above it,
+  2,246, of which 1,264 were held only by the base tier's kit settings files. A tier's kit
+  setting that isn't material is that tier's own decision, by release or in its
+  `not_material.txt`, as for any file. A tier's grant, review and draft files are the
+  exception: see the next rule.
+- **Granting never needs a further grant.** Project custodian's ruling, 2026-11-13:
+  ".lectkit is material, but the grants may need to be left out of that ... make sure we
+  have a process of granting that itself doesn't require new grants under normal
+  circumstances." A tier's `accepted_matches.yaml`, `reviewed_findings.yaml` and
+  `proposed_grants.yaml` are never its model material, in its own screen or any screen
+  above it: a granted item is released text, not held text. Before this ruling they were
+  its material (ruling of 2026-11-09), so an item a tier released to one lower tier then
+  held every line of another lower tier that used it, and needed a further grant. They are
+  still read as source where the store is the lower one, so a lower tier's grant list can't
+  carry a higher tier's word down. Granting an item creates no finding in any screen
+  (@AC-proposal_scan-25).
+- **The tier a grant file lists under is its format.** *Follows from the project
+  custodian's ruling of 2026-11-13 that a tier's grant, review and draft files are never
+  its material.* In a tier's accepted matches, reviews and drafts, a
+  top-level key that names a tier of the register is the format's own word, as a field
+  name the kit declares is, and matches nothing; every tier reads the register. The items
+  listed under it, and any other key, are read as source; none of the file is the tier's
+  material (see the rule above)
+  (@AC-cross_tier_scan-48). Without this, the lower tier named in one tier's grant file
+  held every lower store whose own grant file names that tier.
+- **No bound-looking items.** Project custodian's ruling, 2026-11-13. Items are compared
+  by their words, so an item written with a leading or trailing hyphen (`stemA-`, `-sfx`)
+  would be read as the bare word and release the free word too. Such an item is an error
+  naming the file and line, in accepted matches, draft grants and shared lists, and in a
+  set handed to the scan (@AC-cross_tier_scan-40). A hyphen inside an item is ordinary.
+- **Releasing a lexeme's forms.** Project custodian's ruling, 2026-11-13; built in
+  `lectkit/lexeme_forms.py` and `scan.py`. An item `lexeme:<id>` in a tier's accepted
+  matches releases the forms of one lexeme without the free word of the same spelling. It
+  is valid in draft grants and in a set handed to the scan too; with no id, or with a space,
+  it is an error naming the file and line, and one that ends with a hyphen is refused like
+  any other item. It releases no words of its own (@AC-cross_tier_scan-45).
+  - **Whole word, by the matching key.** The release clears a value or token match of the
+    releasing tier's material where every place the matched item stands on the line is a
+    whole written word that is a form the composed paradigm builds for that lexeme. A
+    written word is letters and digits with the orthographies' own segment and break
+    markers inside it. It is compared by `lectkit.matching.form_key` under the orthography
+    the form was built in, so segment markers, the break marker and letter case don't
+    count. Where a written word ends in the suffix of a text file the kit reads (`.md`,
+    `.yaml`), it names a file: the word ends where the suffix begins, though an
+    orthography may use the dot as a marker (@AC-cross_tier_scan-63). Never a prefix or a part: the free word, the word with a suffix the lexeme
+    doesn't take, a longer word, and a form that stands across two words are cleared only
+    if they are themselves forms of the lexeme (@AC-cross_tier_scan-41).
+  - **Built inside the scan.** The forms come from the stores the scan is reading: the
+    lower tree under screen and the layers of the tiers above it, run through the model and
+    cells stages into a scratch database (`knowledge/spec_build.md`, "Two kinds of
+    script") for the released lexemes and for every lexeme whose record a hidden tier adds.
+    No store's built database is read. A form's row, its alternants and listed variants
+    count; what a rule would build outside its scope does not.
+  - **Minus what another hidden lexeme builds.** A form that is also a form of another
+    lexeme whose record a tier hidden from the lower store adds stays held, under any of
+    the orthographies. A form shared with a lexeme of the lower store's own is released
+    (@AC-cross_tier_scan-42).
+  - **Nothing else on the line.** A term from a term register, a passage, and any other
+    item on the line hold it as before, and a release clears only matches against the
+    material of the tier that wrote it (@AC-cross_tier_scan-43). A tier can release only a
+    lexeme it reads, and only forms built from tiers it reads.
+  - **It fails closed.** A lexeme the paradigm doesn't hold, one that builds no form, and
+    a paradigm that can't be generated or composed release nothing. The scan report lists
+    each such release as the tier, the line of the item in that tier's accepted matches and
+    a reason code (`unknown`, `formless`, `ungenerated`), `scan_tiers.py` prints one
+    `[UNAPPLIED]` line for each, and a verdict carries the same three fields, which the
+    hook prints as a `[NOTE]`. The item is named by its line and never by its text or its
+    forms, since a lexeme's id is the releasing tier's material and a verdict crosses down
+    (@AC-cross_tier_scan-44).
+  - **Kept by what it was built from.** The built forms are kept in the screening tier's
+    material cache under a key made from the content of every paradigm file the model
+    stage read (`paradigm/**/*.yaml` and the format map of each store read), the tiers'
+    order, the released ids, a generator version and the kit's own code. Never a commit or
+    a time. A differing key builds them again (@AC-proposal_scan-19). Measured 2026-11-13
+    on a base tier screened for the tier two above it: one release covered 102 forms with 1
+    left out as a collision, and added 2.8 s to a screen cold and 0.1 s warm.
+- **A draft is not a grant.** `.lectkit/proposed_grants.yaml` holds drafts awaiting the
+  project custodian's approval. No scan or screen reads it. An item releases only once it
+  is in the granting tier's `.lectkit/accepted_matches.yaml` under the lower tier.
 - **Accepted matches.** A person decides once that an item of tier X's material is shared
   with a lower tier, not leaked to it. The decision is kept in X's store, in
   `.lectkit/accepted_matches.yaml`, as a list of `{text, tier, reason, by, at}`, where
   `text` is the matched item and `tier` is the lower tier whose stores it covers.
-- **Kit folders.** Only the scanning tier's own `.lectkit/` is left out of its database.
-  A lower store's `.lectkit/` is read, scanned and digested like any other folder, so it
-  can't hide material. The one exception is a tier's three decision files
-  (`accepted_matches.yaml`, `reviewed_findings.yaml`, `scan_key`). They're scanned as
-  source, but they aren't model material, so an accepted text can't itself match the
-  stores below. They aren't part of the store's digest either, so recording a decision
-  doesn't make the databases above it stale. Scans read decisions straight from the files. Accepted findings are still counted and are listed
+- **Kit folders.** Every store's `.lectkit/` is read, scanned and digested like any other
+  folder, so it can't hide material, and it is its tier's material in every screen. Only
+  the scanning tier's scan key and its `.lectkit/reports/` folder are left out of its
+  database, and no tier's scan key or reports are material. A tier's grants, reviews and
+  drafts are never its material, in any screen (project custodian's ruling, 2026-11-13,
+  replacing that of 2026-11-09); they are read as source, so a lower store's grant list is
+  still screened for higher tiers' words. The scan key isn't part of any digest; recording a
+  decision changes the digest of the store it is written in, so a database that reads that
+  store is built again. Scans read decisions straight from the files. Accepted findings are still counted and are listed
   with `--show-accepted`.
 - **Reviewed findings.** When a person reviews a finding from the report and decides the
   lower entry is fine, `review_finding.py` saves that decision, by the finding's id, in
@@ -602,8 +1071,8 @@ store in it for material that store's readers mustn't see.
 - **Fresh or refused.** The database records a digest of every store it read. The scan
   recomputes them and refuses to run if any store has changed since the build.
 - **Where the report goes.** The report is printed, or written under the scanning tier's
-  own `.lectkit/` folder (which the database doesn't read, so the report can't make it
-  stale) or outside every store. It is never written into a lower store, never committed
+  own `.lectkit/reports/` folder (which its database doesn't read and which is no tier's
+  material, so the report can't make it stale or match anything) or outside every store. It is never written into a lower store, never committed
   there, and never pasted into a lower repository's pull request or issue.
 - **Exit codes.** 0 means no unaccepted findings, 1 means findings, and 3 means the scan
   couldn't run (a stale database, or a bad accept file).
@@ -617,7 +1086,9 @@ Before a commit lands in a store of tier L, every higher tier present on the mac
 screens what L would hold after the commit.
 
 - **The proposal is the whole staged tree**, not the diff: the tree `git write-tree`
-  names, and every path in it, since file and folder names are published too. A leak already committed is caught with the new one, and everything a verdict
+  names, and every path in it, since file and folder names are published too (each file's name
+  is line 0 of that file; the runner also lists every path in `.lectkit-paths`, which is
+  screened as one more file, so a held name is reported at both). A leak already committed is caught with the new one, and everything a verdict
   mentions is part of what's proposed. The tree is exported **by name, blob by blob from
   the object store**, to a temporary folder outside every store, then scanned and
   deleted. Index flags (skip-worktree, sparse checkout), filters, encodings and
@@ -641,12 +1112,14 @@ screens what L would hold after the commit.
   folder at that path, say), is a **gap**, reported by name, never a pass. Hooks run locally, by someone who holds the classified material they need, so a
   gap blocks: no evidence is written.
 - **What crosses back is a verdict, filtered.** The runner accepts only
-  `{screened_for, outcome, basis, by, at, tree, locations}` from each process, and drops
-  anything else. `outcome` is `hold` or `no_match`. A pattern scan can't clear anything,
+  `{screened_for, outcome, basis, by, at, tree, locations, causes, unapplied}` from each
+  process, and drops anything else. `causes` counts held lines by kind of match, and
+  `unapplied` lists lexeme releases that released nothing, each as a tier of the register,
+  a line and a reason code. `outcome` is `hold` or `no_match`. A pattern scan can't clear anything,
   so there's no `clear` (see "What crosses back" below). On `hold`, `locations` lists
   file and line in L's proposed tree, with nothing else, so the answer stays scoped to
   the proposal and adds no higher-tier material. A location must be a path in the
-  proposed tree and a line from 1.
+  proposed tree and a line from 1, or line 0 for the file's name (@AC-proposal_scan-26).
 - **Evidence.** When every higher tier returns `no_match`, the runner writes an evidence record into L's git directory
   (`.git/lectkit/evidence/<tree>.json`), which is never committed. It holds the tree, the
   tiers screened, a digest of the register, a digest of each screened higher
@@ -805,14 +1278,89 @@ The same flow, with a process doing the first pass for a human screener.
 - A **separation check** on config: no screener, process or store serves two tiers that
   are closed to each other.
 
-## Layered documents across tiers (drafted, not yet built)
+## Layered documents across tiers (partly built: `lectkit/corpus_fills.py`, `features/corpus_layers.feature`)
 
 Most documents mix tiers. A document is therefore not stored whole in any one place.
 Each piece of it lives in the lowest tier it belongs to, and a reader's view is
 assembled by a build, the same way paradigm layers compose (*A paradigm split by tier*).
 Nothing is ever moved to a lower tier, so no step ever lowers a tier, and *Results take
-the tier of their inputs* holds without exception. This section is a draft for the
-project custodian to review, and nothing in it is built.
+the tier of their inputs* holds without exception.
+
+Two principles govern it. A higher tier can extend any lower tier's file, so content a
+lower tier doesn't keep is kept and rendered by the tier it belongs to. And a line that is
+needed below, because grammar can only be taught from it, may be written there with a
+redaction or a substitute.
+
+### What is built
+
+- **Units a lower tier leaves out.** The lower document simply doesn't hold the unit, and
+  says nothing about it. The higher tier's file at the same path holds the unit, written
+  as the document's own units are, and its frontmatter says where it goes:
+  `layer: {follows: {anchor: the anchor it comes after}}`. A unit with no place goes by
+  its own time where the corpus map says how an anchor gives a recording and a time, so
+  a layer on a timed transcript repeats no anchor of the lower document. Failing that it
+  comes straight after the layer's unit before it, and the layer's first such unit opens
+  the document. A unit that sat first under one of the document's headings can't be told
+  from its time, so a layer may name the unit it comes straight before instead
+  (`layer: {precedes: {anchor: anchor}}`); it then reads under that unit's heading.
+  Anchors are never renumbered. A layer can't write a unit the document has.
+- **Prose a lower tier leaves out, in a document with no units.** Some documents are read
+  as prose and hold no unit (a chapter of a written work). The lower document doesn't
+  hold the passage and says nothing about it. The higher tier's file at the same path
+  holds the passage under the section it belongs to, as a guide layer does, naming the
+  section's heading by its code ("What a layer repeats"), and names no place inside the
+  section: nothing is built from the order of prose
+  within a section, and no anchor is minted in the lower text to carry one. A higher
+  audience reads the section's lower text and then the layer's. If a build ever needs
+  the passage at its place in the run of the text, that is designed then.
+- **What a layer repeats.** A layer doesn't write a lower tier's heading again: a
+  heading is the lower tier's text, and a higher tier restates none of it. A guide layer
+  or a document layer names the heading it adds under by the heading's code, on a line
+  of its own: the section mark `§` and the code, with or without markdown's `#`s before
+  it. The code is the first 12 hexadecimal digits of the SHA-256 of the heading's name,
+  its whitespace runs made single spaces (`lectkit/heading_refs.py`). Whoever composes
+  the layer finds the heading the code names in the document under it, a lower layer's
+  own headings included, and reads the layer's line as that heading. A code that names
+  no heading there stops the build. (@AC-guide_layers-6, @AC-corpus_layers-9; project
+  custodian's direction, 2026-11-18. Until then a layer copied the heading and the
+  higher tier released it back as an attaching identifier.) A document layer still
+  A table's header row is the lower tier's text as a heading is. A document layer that
+  adds rows to a lower table names the header row by the code of the whole header line,
+  on a line of its own where the header would stand, and writes its own rule row and
+  rows under it. The corpus stage reads the line as the header row, so the layer's rows
+  are read by the lower document's columns. A header row is a row a rule row follows; a
+  code of any other row names nothing. When the layer's file is screened by itself, the
+  rows straight under such a line are material in full, and none is taken for a header.
+  (@AC-corpus_layers-10, @AC-audience_db-45; project custodian's direction, 2026-11-19.)
+  A document layer still
+  repeats the anchors it names under `follows` and `precedes`. Those, and a heading the
+  tier declares in its structure file, are format and hold no lower line (*Audience
+  database*, "A declared heading is format").
+- **Headings.** A layer is read by itself, so its units know only the headings it
+  writes. A unit under a heading the layer opens keeps it until a heading of the document
+  comes between; any other takes the document's heading in force where it is put, so a
+  layer repeats no lower heading. The document's own units keep their headings for every
+  audience, a heading only a layer holds included: it isn't put over them.
+- **Gaps a lower tier shows.** A stretch written with a redaction or a substitute is
+  marked in the lower document's text. The store's corpus map says how
+  (`gaps: {mark}`, a pattern with the groups `id` and `shown`). A reader who can't see
+  the fill reads what the mark shows. The higher tier's file gives what was there:
+  `layer: {fills: {id: text}}`. So a fill holds only the withheld words and repeats
+  nothing of the lower line.
+- **Tiers.** There is one document row, of the lowest tier. An added unit takes its
+  layer's tier, with its words and its citation. A unit that holds a fill takes the
+  lowest tier whose fills make it what the audience reads.
+- **A stand-in is evidence for nothing.** In a build that can't fill a gap, a word the
+  gap shows has the token status `stand-in`, in that unit only. The unit's other words,
+  and the same word said elsewhere, are evidence as before.
+- **A layer's frontmatter holds `layer` and nothing else.** The document's own
+  frontmatter is used to read the layer's units.
+
+Not built: a gap inside a layer's own unit is never filled (it shows what its mark
+shows); a higher tier's analysis of a unit it fills; building a substitute's form from
+the paradigm; masking audio and covering image regions; the fingerprint of each view;
+one marker enforced across a project. The rest of this section is the design those wait
+on.
 
 ### Base and fills
 

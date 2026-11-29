@@ -1,0 +1,7 @@
+format: word-tagging
+description: >-
+  Which text of a store's rendered pages is marked as words of the lect: the language tag
+  of each lect, the mark between syllables, the elements that hold forms, whether known
+  words in running text are marked, and the spellings never marked. Read by
+  lectkit/words.py, where the fields are set out.
+files: ["render/words.yaml"]

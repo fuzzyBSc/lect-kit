@@ -1,0 +1,7 @@
+format: generation-rules
+description: >-
+  How the model's tables make one paradigm's cells: the lexemes and lects it covers, how a
+  headword gives a class and a stem, the table each kind of slot part reads, and the slot
+  tables that list the cells. One file for each paradigm. Mappings join on their keys, and
+  lists stack by value. The fields are set out in features/cells_stage.feature.
+files: ["paradigm/generation-*.yaml"]

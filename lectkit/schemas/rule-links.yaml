@@ -1,0 +1,6 @@
+format: rule-links
+description: >-
+  Claims that a rule or slot of one lect corresponds to one of another, each identified by `id`.
+files: ["paradigm/links/rule.yaml"]
+lists:
+  links: {key: id}

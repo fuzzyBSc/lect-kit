@@ -1,0 +1,20 @@
+/* The header every reading page shares. Colours come from the page's own variables where
+   it has them. */
+.lectkit-site { font: 14px/1.4 system-ui, sans-serif; border-bottom: 2px solid var(--line, #ddd); background: var(--bg, #fff); color: var(--fg, #222); padding: .4rem 16px; }
+.lectkit-site .lectkit-row { display: flex; align-items: center; gap: 1rem; max-width: 1100px; margin: 0 auto; }
+.lectkit-site a { color: inherit; text-decoration: none; }
+.lectkit-site .lectkit-home { font-weight: 700; }
+.lectkit-site .lectkit-links { display: flex; flex-wrap: wrap; gap: .2rem 1rem; list-style: none; margin: 0; padding: 0; }
+.lectkit-site .lectkit-links a[aria-current] { font-weight: 700; border-bottom: 2px solid var(--accent, #555); }
+.lectkit-site .lectkit-small { display: none; }
+.lectkit-site .lectkit-menu { display: none; font: inherit; background: none; border: 1px solid var(--line, #ddd); color: inherit; cursor: pointer; }
+.lectkit-site .lectkit-crumb { max-width: 1100px; margin: .2rem auto 0; font-size: .85em; color: var(--mute, #666); }
+@media (max-width: 760px) {
+  .lectkit-site .lectkit-menu { display: block; }
+  .lectkit-site .lectkit-links { display: none; flex-direction: column; width: 100%; }
+  .lectkit-site.lectkit-open .lectkit-links { display: flex; }
+  .lectkit-site.lectkit-open .lectkit-small { display: block; }
+  .lectkit-site .lectkit-row { flex-wrap: wrap; }
+}
+@media print { .lectkit-site { display: none; } }
+.lectkit-site .lectkit-edition select { font: inherit; color: inherit; background: var(--bg, #fff); border: 1px solid var(--line, #ddd); border-radius: 4px; padding: .1rem .3rem; max-width: 12rem; }

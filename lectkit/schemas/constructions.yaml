@@ -1,0 +1,10 @@
+format: constructions
+description: >-
+  Multi-word patterns: constructions with their participant roles, and operators that
+  relate two words of a clause. Constructions and operators are identified by `id`, a
+  construction's roles by `name`.
+files: ["paradigm/constructions.yaml", "paradigm/lects/*/constructions.yaml"]
+lists:
+  constructions: {key: id}
+  constructions/roles: {key: name}
+  operators: {key: id}

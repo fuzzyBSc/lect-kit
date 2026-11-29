@@ -1,7 +1,7 @@
 """A tier's material, kept between screens (knowledge/spec_classification.md, "Proposal scan").
 
 A higher tier never restates, so what a tier's material is depends on that tier's own store
-alone. Working it out means parsing every file the tier holds, which is most of a screen's
+and on how the stores it reads say corpus documents are written. Working it out means parsing every file the tier holds, which is most of a screen's
 cost, so the screening tier keeps it here and works it out again only when something it
 depends on changes.
 
@@ -27,9 +27,9 @@ import tempfile
 import unicodedata
 from pathlib import Path
 
-from lectkit import audience_db, format_words, shared_lists
+from lectkit import audience_db, corpus_format, format_words, shared_lists
 
-FORMAT = "1"
+FORMAT = "2"
 KIT_ROOT = Path(__file__).resolve().parent
 
 
@@ -72,30 +72,83 @@ class MaterialCache:
         h.update(f"\0{tier}\0{tier == self.audience}\0".encode())
         h.update(audience_db.store_digest(tier, store, tier == self.audience).encode())
         for rel in (audience_db.EXCLUDE_FILE, audience_db.STRUCTURE_FILE):
-            p = store / rel                  # read even when the kit folder isn't material
+            p = store / rel                  # digested, though neither is material
+            h.update(hashlib.sha256(p.read_bytes()).digest() if p.is_file() else b"absent")
+        # A corpus document is read by the corpus map and speakers file the tier reads,
+        # which lower stores hold too (lectkit/corpus_format.py).
+        for p in corpus_format.inputs(self.reg, tier):
             h.update(hashlib.sha256(p.read_bytes()).digest() if p.is_file() else b"absent")
         return h.hexdigest()
 
     def _file(self, tier: str) -> Path:
         return self.folder / f"{hashlib.sha256(tier.encode()).hexdigest()[:16]}.json.gz"
 
+    # A tier's rows are a line each, after a first line that says whose they are and under
+    # what key. They are written and read a row at a time: a tier's material is never held
+    # whole as text, as JSON and as rows at once.
+
     def get(self, tier: str):
+        """The tier's kept rows, to be read through once, or None when there are none to
+        use. A damaged file is found before any row is handed over, and worked out again."""
         f = self._file(tier)
+        if not f.is_file():
+            return None
+        try:
+            with gzip.open(f, "rb") as fh:   # read through: the end of the file checks it
+                head = json.loads(fh.readline())
+                while fh.read(1 << 20):
+                    pass
+        except (OSError, EOFError, ValueError):
+            return None
+        if not isinstance(head, dict) or head.get("tier") != tier or head.get("key") != self.key(tier):
+            return None
+        return self._rows(f)
+
+    @staticmethod
+    def _rows(f: Path):
+        with gzip.open(f, "rt", encoding="utf-8", newline="\n") as fh:
+            fh.readline()
+            for line in fh:
+                yield tuple(json.loads(line))
+
+    def put(self, tier: str, rows) -> None:
+        def lines():
+            yield json.dumps({"tier": tier, "key": self.key(tier)})
+            for r in rows:
+                yield json.dumps(list(r))
+        self._store(self._file(tier), lines())
+
+    def _write(self, f: Path, doc: dict) -> None:
+        self._store(f, [json.dumps(doc)])
+
+    def _store(self, f: Path, lines) -> None:
+        self.folder.mkdir(parents=True, exist_ok=True)
+        fd, tmp = tempfile.mkstemp(dir=self.folder, suffix=".part")
+        with os.fdopen(fd, "wb") as raw, gzip.open(raw, "wt", encoding="utf-8", newline="\n") as fh:
+            for line in lines:
+                fh.write(line + "\n")
+        try:
+            os.replace(tmp, f)
+        except PermissionError:              # another screen is reading the kept file:
+            os.unlink(tmp)                   # it stays, and this one is worked out again
+
+    # Something else worked out from the tiers' files, kept the same way: under a name, and
+    # used only while the key its maker computes from its inputs is the key it was kept with.
+
+    def _named(self, name: str) -> Path:
+        return self.folder / f"{hashlib.sha256(('named' + chr(0) + name).encode()).hexdigest()[:16]}.json.gz"
+
+    def get_named(self, name: str, key: str):
+        f = self._named(name)
         if not f.is_file():
             return None
         try:
             doc = json.loads(gzip.decompress(f.read_bytes()))
         except (OSError, ValueError):
             return None                      # damaged: worked out again
-        if doc.get("tier") != tier or doc.get("key") != self.key(tier):
+        if not isinstance(doc, dict) or doc.get("name") != name or doc.get("key") != key:
             return None
-        return [tuple(r) for r in doc["rows"]]
+        return doc.get("doc")
 
-    def put(self, tier: str, rows) -> None:
-        self.folder.mkdir(parents=True, exist_ok=True)
-        data = gzip.compress(json.dumps({"tier": tier, "key": self.key(tier),
-                                         "rows": [list(r) for r in rows]}).encode("utf-8"))
-        fd, tmp = tempfile.mkstemp(dir=self.folder, suffix=".part")
-        with os.fdopen(fd, "wb") as fh:
-            fh.write(data)
-        os.replace(tmp, self._file(tier))
+    def put_named(self, name: str, key: str, doc) -> None:
+        self._write(self._named(name), {"name": name, "key": key, "doc": doc})

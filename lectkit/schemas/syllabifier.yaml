@@ -1,0 +1,4 @@
+format: syllabifier
+description: >-
+  What the syllabifier needs to split a written form: digraphs, vowels, consonants, and
+  the letters of each notation a source may be written in. Lists hold plain values.

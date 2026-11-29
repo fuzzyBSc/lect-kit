@@ -1,0 +1,10 @@
+format: orthography
+description: >-
+  A lect's modern spelling system: its graphemes, the marker that splits a would-be
+  digraph, the characters a written form may carry between graphemes, and whether
+  matching folds case and combining marks. A higher tier adds graphemes, joining on
+  `grapheme`. Field types are in linkml/orthography.yaml.
+files: ["paradigm/orthography.yaml"]
+lists:
+  graphemes: {key: grapheme}
+  segment_markers: {}

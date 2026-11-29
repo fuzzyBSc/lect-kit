@@ -8,21 +8,23 @@ lives", "Grants are plain lists"):
   when is the granting tier's commit, whose message the hook screens. A reason, a batch number
   or a date in the file would be prose and metadata that the screen then has to clear below.
 - The files are screened as the tier's material like any other file. A text is granted only
-  where the higher tier grants it: a grant to gyy-general releases nothing to lect-kit.
+  where the higher tier grants it: a grant to one tier releases nothing to the tiers beside or below it.
 
 Shapes:
 
     # .lectkit/accepted_matches.yaml: what this tier releases, by the tier it goes to
     lect-kit: [and, tier, rules]
-    gyy-general: [uncle fred reece glosses it]
+    fx-open: [a phrase both tiers write]
 
     # .lectkit/reviewed_findings.yaml: lower lines a person cleared, as hashes and digests only
-    gyy-general:
+    general:
     - {rel: <sha256 of the path>, entry: <sha256>, matched: [<mac>], nth: 1}
 
     # .lectkit/proposed_grants.yaml: drafts awaiting approval, the shape of a grant file;
     # the scan doesn't read them as grants
-    gyy-general: [x, y]
+    general: [x, y]
+
+An item `lexeme:<id>` releases the forms of one lexeme and no word of its own (`lexeme_id`).
 """
 from __future__ import annotations
 
@@ -52,11 +54,52 @@ def _load(path: Path) -> dict:
     return doc
 
 
+def hyphen_edged(item: str) -> bool:
+    """An item written as a bound form: it begins or ends with a hyphen. The scan compares
+    items by their words, so such an item would be read as the bare word and release the
+    free word too. It is refused wherever items are read (project custodian's ruling,
+    2026-11-13). A hyphen inside an item is ordinary."""
+    s = item.strip()
+    return s.startswith("-") or s.endswith("-")
+
+
+LEXEME = "lexeme:"
+
+
+def lexeme_id(item: str) -> str | None:
+    """The lexeme a release item names, or None for an ordinary item. `lexeme:<id>` releases
+    the forms the composed paradigm builds for that lexeme and no word of its own (project
+    custodian's ruling, 2026-11-13; lectkit/lexeme_forms.py). An item that begins `lexeme:`
+    and names no id, or holds a space, is malformed, and is refused where items are read."""
+    s = item.strip()
+    return s[len(LEXEME):] if s.startswith(LEXEME) and not malformed_lexeme(s) else None
+
+
+def malformed_lexeme(item: str) -> bool:
+    s = item.strip()
+    return s.startswith(LEXEME) and (len(s) == len(LEXEME) or len(s.split()) != 1)
+
+
+def item_line(path: Path, test) -> int:
+    """The line of the first item of a grant file that `test` holds for; 0 when none does."""
+    if not path.is_file():
+        return 0
+    return next((n for n, kind, s, _ in yamlio.source_items(path.read_text(encoding="utf-8-sig"))
+                 if kind == "scalar" and test(s)), 0)
+
+
 def _items(path: Path, doc: dict) -> dict[str, list[str]]:
     for tier, items in doc.items():
         if not isinstance(tier, str) or not isinstance(items, list) \
                 or not all(isinstance(x, str) and x for x in items):
             raise GrantError(f"{path.name}: {tier!s} must hold a list of text")
+        if any(hyphen_edged(x) for x in items):
+            raise GrantError(f"{path.name}:{item_line(path, hyphen_edged)}: an item can't begin "
+                             f"or end with a hyphen; it would release the whole word, not a "
+                             f"bound form")
+        if any(malformed_lexeme(x) for x in items):
+            raise GrantError(f"{path.name}:{item_line(path, malformed_lexeme)}: a lexeme release "
+                             f"is written lexeme:<id>, with the id and no space")
     return doc
 
 

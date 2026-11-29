@@ -1,0 +1,6 @@
+format: inflection-classes
+description: >-
+  The inflection classes of a word class. `classes` maps a class to its description and
+  its `subtypes`, and each subtype maps a cell to the suffix shape it takes, or to a list
+  of shapes. Mappings join on their keys, so no list needs an identifier.
+files: ["paradigm/*-classes.yaml"]

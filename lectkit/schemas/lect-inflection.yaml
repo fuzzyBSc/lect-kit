@@ -1,0 +1,9 @@
+format: lect-inflection
+description: >-
+  One lect's inflection: slots with their allomorphs, and templates that order them.
+  Slots, templates and a template's positions are each identified by `id`.
+files: ["paradigm/lects/*/inflection.yaml"]
+lists:
+  slots: {key: id}
+  templates: {key: id}
+  templates/positions: {key: id}

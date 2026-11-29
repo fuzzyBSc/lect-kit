@@ -1,0 +1,8 @@
+format: lect-register
+description: >-
+  The lects a project names, each identified by its `id`, with the other names each has
+  been written under. A higher tier adds lects or names.
+files: ["paradigm/lects.yaml"]
+lists:
+  lects: {key: id}
+  lects/other_names: {key: form}

@@ -1,0 +1,10 @@
+format: compounds
+description: >-
+  Lexemes read as a bound modifier plus a bound root. Roots and modifiers are identified
+  by `form`. `compositions` holds the readings and `not_composed` the lexemes that look
+  like one and aren't, each identified by the `lexeme` it is about.
+lists:
+  roots: {key: form}
+  modifiers: {key: form}
+  compositions: {key: lexeme}
+  not_composed: {key: lexeme}

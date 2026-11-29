@@ -1,0 +1,8 @@
+format: accent-contours
+description: >-
+  How a word's accent is shaped. `contours` maps a syllable count to the position of the
+  word's first long vowel, and that to the contour. Claims and the clauses of the peak
+  rule are identified by `id`.
+lists:
+  claims: {key: id}
+  peak_rule/clauses: {key: id}

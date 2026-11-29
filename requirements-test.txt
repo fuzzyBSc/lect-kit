@@ -3,3 +3,6 @@ pyyaml==6.0.3
 # Test-only: running the tests and measuring their coverage (knowledge/feature_procedure.md).
 pytest==9.1.1
 coverage==7.17.2
+# Rendering guides as pages (lectkit/guide_pages.py): Markdown to HTML. The kit's first
+# rendering dependency; the checks and the build don't need it.
+markdown==3.10.2

@@ -279,7 +279,8 @@ def test_every_table_and_row_carries_a_tier(tmp_path):
     with db:
         assert db.classification == "fx-c"
         tables = [r[0] for r in db.con.execute("SELECT name FROM sqlite_master WHERE type='table'")]
-        assert set(tables) == {"meta", "source_value", "model_value", "model_passage", "skipped_file"}
+        assert set(tables) == {"meta", "source_value", "model_value", "model_passage", "skipped_file",
+                               "undescribed_picture"}
         for t in tables:
             cols = {r[1]: r[3] for r in db.con.execute(f"PRAGMA table_info({t})")}
             assert cols.get("tier") == 1, t          # present, and NOT NULL
@@ -294,7 +295,7 @@ def test_every_table_and_row_carries_a_tier(tmp_path):
 
 
 @pytest.mark.parametrize("tamper", [
-    "INSERT INTO source_value VALUES ('fx-p', 'x.md', 1, 'line', 'x', 'x')",
+    "INSERT INTO source_value VALUES ('fx-p', 'x.md', 1, 'line', 'x', 'x', NULL)",
     "UPDATE model_passage SET tier = 'fx-open' WHERE tier = 'fx-c'",
 ])
 def test_opening_a_database_checks_its_tiers(tmp_path, tamper):
@@ -389,18 +390,33 @@ def test_lines_without_letters_or_digits_arent_material(tmp_path):
         assert db.con.execute("SELECT count(*) FROM source_value WHERE norm = '---'").fetchone()[0] >= 1
 
 
-def test_the_audiences_own_kit_folder_isnt_read(tmp_path):
-    """@AC-audience_db-11. The audience's own .lectkit/ isn't read; a lower store's is."""
-    files = {**FILES, "fx-c": {**FILES["fx-c"], ".lectkit/fx-kit.md": "fxkitc line\n"},
-             "fx-a": {**FILES["fx-a"], ".lectkit/fx-kit.md": "fxkita line\n"}}
+def test_a_tiers_kit_folder_is_its_material_whether_or_not_it_is_the_audience(tmp_path):
+    """@AC-audience_db-11. Each tier's .lectkit/ is its material, the audience's own included;
+    the audience's scan key and reports aren't read, and no tier's reports are material."""
+    report = "fxreportq line\n"
+    files = {**FILES, "fx-c": {**FILES["fx-c"], ".lectkit/fx-kit.md": "fxkitc line\n",
+                               ".lectkit/scan_key": "ab" * 32 + "\n",
+                               ".lectkit/reports/fx-report.txt": report},
+             "fx-a": {**FILES["fx-a"], ".lectkit/fx-kit.md": "fxkita line\n",
+                      ".lectkit/reports/fx-report.txt": report}}
     reg, _ = setup(tmp_path, files)
     out = tmp_path / "build" / "fx-c.sqlite"
     adb.build(reg, "fx-c", out)
     with adb.AudienceDB(out) as db:
-        assert db.con.execute("SELECT count(*) FROM source_value WHERE tier = 'fx-c' "
-                              "AND rel LIKE '.lectkit/%'").fetchone() == (0,)
-        assert db.model_tiers("fxkitc line") == set()
+        assert db.model_tiers("fxkitc line") == {"fx-c"}
         assert db.model_tiers("fxkita line") == {"fx-a"}
+        assert db.model_tiers("fxreportq line") == set()            # no tier's reports
+        own = {r for (r,) in db.con.execute("SELECT DISTINCT rel FROM source_value WHERE tier = "
+                                            "'fx-c' AND rel LIKE '.lectkit/%'")}
+        assert own == {".lectkit/fx-kit.md"}                         # no key, no reports
+        assert db.con.execute("SELECT count(*) FROM source_value WHERE tier = 'fx-a' AND rel = "
+                              "'.lectkit/reports/fx-report.txt'").fetchone() == (2,)   # screened: its name and its line
+    c = tmp_path / "stores" / "fx-c"
+    before = adb.store_digest("fx-c", c, skip_kit=True)
+    (c / ".lectkit" / "reports" / "fx-report.txt").write_text("another\n", encoding="utf-8")
+    assert adb.store_digest("fx-c", c, skip_kit=True) == before      # a report makes nothing stale
+    (c / ".lectkit" / "fx-kit.md").write_text("changed\n", encoding="utf-8")
+    assert adb.store_digest("fx-c", c, skip_kit=True) != before
 
 
 def test_store_digests_follow_each_store(tmp_path):
@@ -437,10 +453,10 @@ def test_a_tiers_excluded_files_are_source_but_not_material(tmp_path):
         assert db.model_tiers("A short note: fxnote.") == set()
         assert db.model_tiers("glossqy") == {"fx-c"}                  # the rest is material
         assert db.con.execute("SELECT count(*) FROM source_value WHERE tier = 'fx-c' "
-                              "AND rel = 'fx-note.md'").fetchone() == (1,)
+                              "AND rel = 'fx-note.md' AND line > 0").fetchone() == (1,)
         # A lower store's README is still read as source, so it's screened whole.
         assert db.con.execute("SELECT count(*) FROM source_value WHERE tier = 'fx-open' "
-                              "AND rel = 'fx-readme.md'").fetchone() == (1,)
+                              "AND rel = 'fx-readme.md' AND line > 0").fetchone() == (1,)
         assert db.model_tiers("fx-readme.md") == set()   # the list itself isn't material
 
 
@@ -460,7 +476,7 @@ def test_short_values_of_structure_fields_arent_material(tmp_path):
         assert db.model_tiers("fxkeepq") == {"fx-c"}
         assert db.model_tiers("fxone fxtwo fxthree fxfour") == {"fx-c"}   # long: content
         assert db.model_tiers("status: fxmdq") == set()
-        assert db.model_tiers("title: fxtitleq") == {"fx-c"}
+        assert db.model_tiers("fxtitleq") == {"fx-c"}       # frontmatter is read by its values
         assert db.model_tiers("status: fxopenfenceq") == {"fx-c"}         # unclosed: no frontmatter
         assert db.con.execute("SELECT count(*) FROM source_value WHERE norm = 'fxdraftq'"
                               ).fetchone() == (1,)
@@ -511,3 +527,383 @@ def test_kit_files_never_layer_across_tiers(tmp_path):
     adb.build(reg, "fx-c", out)                     # a layered file would differ in type here
     with adb.AudienceDB(out) as db:
         assert "fx-a" in db.model_tiers("fxkey")    # each copy is still its tier's material
+
+
+def test_a_field_a_file_names_for_itself_is_a_field_name_there(tmp_path):
+    """@AC-audience_db-27. `source.spelling_field` makes its field a field name in that file only."""
+    reg_rel = "paradigm/historical_spelling_fx.yaml"
+    files = {**FILES,
+             "fx-open": {**FILES["fx-open"],
+                         reg_rel: "source: {spelling_field: fxaswrittenq}\nword_list:\n- {modern: [ab]}\n"},
+             "fx-a": {**FILES["fx-a"],
+                      reg_rel: "word_list:\n- {fxaswrittenq: [qwz], modern: [ab]}\n",
+                      "other.yaml": "fxaswrittenq: 1\n"}}
+    reg, _ = setup(tmp_path, files)
+    out = tmp_path / "build" / "fx-c.sqlite"
+    adb.build(reg, "fx-c", out)
+    with adb.AudienceDB(out) as db:
+        where = {r[0] for r in db.con.execute(
+            "SELECT rel FROM model_value WHERE norm = 'fxaswrittenq'")}
+        assert where == {"other.yaml"}
+
+
+def _built(tmp_path, c_files):
+    reg, _ = setup(tmp_path, {**FILES, "fx-c": c_files})
+    out = tmp_path / "build" / "fx-c.sqlite"
+    adb.build(reg, "fx-c", out)
+    return adb.AudienceDB(out)
+
+
+FENCE = "`" * 3
+NOTE = "\n".join([
+    "---",                                   # 1
+    "title: fxtitleq word",                  # 2
+    "fxfmkey: fxfmval",                      # 3
+    "---",                                   # 4
+    "Fx prose line here.",                   # 5
+    "",                                      # 6
+    FENCE + "fx-example",                    # 7
+    "# fxcomment in block",                  # 8
+    "speaker: Fx Speaker",                   # 9
+    "fxkeyq:",                               # 10
+    "  - fxlistval",                         # 11
+    "text: alpha beta",                      # 12
+    FENCE,                                   # 13
+    "After prose."]) + "\n"                  # 14
+
+
+def test_markdown_frontmatter_and_blocks_are_read_by_shape(tmp_path, kit_schemas):
+    """@AC-audience_db-28. Fences and keys are source only; values are material under their field."""
+    with _built(tmp_path, {"fx-note.md": NOTE}) as db:
+        rows = {(line, kind, text, own) for line, kind, text, own in db.con.execute(
+            "SELECT line, kind, text, field FROM source_value WHERE rel = 'fx-note.md' AND line > 0")}
+        assert rows == {
+            (1, "fence", "---", None), (2, "format", "title", None),
+            (2, "scalar", "fxtitleq word", "title"), (3, "key", "fxfmkey", None),
+            (3, "scalar", "fxfmval", "fxfmkey"), (4, "fence", "---", None),
+            (5, "line", "Fx prose line here.", None),
+            (7, "fence", FENCE + "fx-example", None), (8, "comment", " fxcomment in block", None),
+            (9, "key", "speaker", None), (9, "scalar", "Fx Speaker", "speaker"),
+            (10, "key", "fxkeyq", None), (11, "scalar", "fxlistval", "fxkeyq"),
+            (12, "format", "text", None), (12, "scalar", "alpha beta", "text"),
+            (13, "fence", FENCE, None), (14, "line", "After prose.", None)}
+        model = {(kind, text, line) for kind, text, line in db.con.execute(
+            "SELECT kind, text, line FROM model_value WHERE rel = 'fx-note.md'")}
+        assert model == {
+            ("scalar", "fxtitleq word", 2), ("scalar", "fxfmval", 3),
+            ("line", "Fx prose line here.", 5), ("comment", " fxcomment in block", 8),
+            ("scalar", "Fx Speaker", 9), ("scalar", "fxlistval", 11),
+            ("scalar", "alpha beta", 12), ("line", "After prose.", 14)}
+
+
+def test_fences_without_a_kind_and_blocks_that_arent_data_stay_prose(tmp_path):
+    """@AC-audience_db-29. Code, invalid YAML, a bare sentence, an unclosed block, list frontmatter."""
+    files = {
+        "fx-code.md": f"{FENCE}\nfxcode: fxcodeval\n{FENCE}\n"
+                      f"{FENCE}fx-example\nfxbad: [fxunclosedq\n{FENCE}\n"
+                      f"{FENCE}fx-example\nfxjust a sentence\n{FENCE}\n",
+        "fx-open-block.md": f"fxbefore\n{FENCE}fx-example\nfxnever: fxclosedq\n",
+        "fx-list.md": "---\n- fxlistfm\n---\nfxbody\n"}
+    with _built(tmp_path, files) as db:
+        kinds = {r[0] for r in db.con.execute(
+            "SELECT DISTINCT kind FROM source_value WHERE tier = 'fx-c' AND rel LIKE 'fx-%.md' "
+            "AND line > 0")}
+        assert kinds == {"line"}
+        for line in ("fxcode: fxcodeval", "fxbad: [fxunclosedq", "fxjust a sentence",
+                     FENCE + "fx-example", "fxnever: fxclosedq", "- fxlistfm"):
+            assert db.model_tiers(line) == {"fx-c"}
+        assert db.model_tiers("fxcodeval") == set()
+
+
+def test_a_passage_is_cut_within_one_value_of_a_block(tmp_path):
+    """@AC-audience_db-30. No passage joins two values, a key and a value, or prose and a block."""
+    note = "\n".join([
+        "fxp1 fxp2 fxp3",
+        FENCE + "fx-example",
+        "text: fxb1 fxb2",
+        "gloss: fxb3 fxb4 fxb5",
+        "long: fxl1 fxl2 fxl3 fxl4 fxl5 fxl6",
+        FENCE,
+        "fxq1 fxq2 fxq3 fxq4 fxq5",
+        "fxq6"]) + "\n"
+    with _built(tmp_path, {"fx-note.md": note}) as db:
+        got = {r[0] for r in db.con.execute(
+            "SELECT p.norm FROM model_passage p JOIN model_value v ON v.id = p.value_id "
+            "WHERE v.rel = 'fx-note.md'")}
+    assert got == {"fxl1 fxl2 fxl3 fxl4 fxl5", "fxl2 fxl3 fxl4 fxl5 fxl6",
+                   "fxq1 fxq2 fxq3 fxq4 fxq5", "fxq2 fxq3 fxq4 fxq5 fxq6"}
+
+
+def test_a_structure_fields_short_value_in_a_block_isnt_material(tmp_path):
+    """@AC-audience_db-31. Blocks follow the YAML rule; a listed frontmatter line stays cleared."""
+    note = "\n".join([
+        "---",
+        "fxstatus: fxfm1 fxfm2 fxfm3 fxfm4",
+        "fxother: fxfmkeepq",
+        "---",
+        FENCE + "fx-example",
+        "- fxstatus: fxshortq",
+        "- fxstatus: [fxtagq]",
+        "- fxstatus: fxone fxtwo fxthree fxfour",
+        "- fxother: fxkeepq",
+        FENCE]) + "\n"
+    with _built(tmp_path, {".lectkit/structure.yaml": "fields: [fxstatus]\n",
+                           "fx-note.md": note}) as db:
+        assert db.model_tiers("fxshortq") == set() and db.model_tiers("fxtagq") == set()
+        assert db.model_tiers("fxone fxtwo fxthree fxfour") == {"fx-c"}
+        assert db.model_tiers("fxfm1 fxfm2 fxfm3 fxfm4") == set()
+        assert db.model_tiers("fxfmkeepq") == {"fx-c"} and db.model_tiers("fxkeepq") == {"fx-c"}
+        assert db.con.execute("SELECT count(*) FROM source_value WHERE norm = 'fxshortq' "
+                              "AND kind = 'scalar' AND field = 'fxstatus'").fetchone() == (1,)
+
+
+def test_yaml_and_other_text_files_are_read_as_before(tmp_path):
+    """@AC-audience_db-32. Only a markdown file is read by frontmatter and block shape."""
+    block = f"{FENCE}fx-example\nspeaker: Fx Speaker\n{FENCE}\n"
+    files = {"fx-y.yaml": "fxnote: |\n" + "".join("  " + x + "\n" for x in block.splitlines()),
+             "fx-t.txt": block}
+    with _built(tmp_path, files) as db:
+        y = [(line, kind) for line, kind in db.con.execute(
+            "SELECT line, kind FROM source_value WHERE rel = 'fx-y.yaml' ORDER BY line, rowid")]
+        assert y == [(0, "file name"), (1, "line"), (1, "key"), (1, "scalar"), (2, "line"),
+                     (3, "line"), (4, "line")]
+        assert db.model_tiers(block) == {"fx-c"} and db.model_tiers("fxnote") == {"fx-c"}
+        t = [(line, kind) for line, kind in db.con.execute(
+            "SELECT line, kind FROM source_value WHERE rel = 'fx-t.txt' ORDER BY line")]
+        assert t == [(0, "file name"), (1, "line"), (2, "line"), (3, "line")]
+        assert db.model_tiers("speaker: Fx Speaker") == {"fx-c"}
+        assert db.model_tiers("Fx Speaker") == set()
+
+
+CLIP = b"\xff\xfb\x90\x00\xff"      # not UTF-8 text: a clip's bytes are never read
+
+
+def test_every_files_name_is_a_line_of_that_file(tmp_path):
+    """@AC-audience_db-33, @AC-audience_db-23. A name is a source row at line 0, the
+    extension dropped and an underscore read as a space; a clip has no other row."""
+    files = {"fx-notes/fx_one-two.md": "fxbody\n", "fx-lex/fx_three.yaml": "fxk: fxv\n",
+             "fx-clips/fx_sub/fx_four-five.mp3": CLIP}
+    with _built(tmp_path, files) as db:
+        names = {rel: (text, norm) for rel, text, norm in db.con.execute(
+            "SELECT rel, text, norm FROM source_value WHERE tier = 'fx-c' AND kind = ? AND line = ?",
+            (adb.NAME_KIND, adb.NAME_LINE))}
+        assert names == {"fx-notes/fx_one-two.md": ("fx-notes/fx one-two",) * 2,
+                         "fx-lex/fx_three.yaml": ("fx-lex/fx three",) * 2,
+                         "fx-clips/fx_sub/fx_four-five.mp3": ("fx-clips/fx sub/fx four-five",) * 2}
+        assert db.con.execute("SELECT count(*) FROM source_value WHERE kind = ? AND line != 0",
+                              (adb.NAME_KIND,)).fetchone() == (0,)
+        clip = "fx-clips/fx_sub/fx_four-five.mp3"
+        assert db.con.execute("SELECT tier, rel FROM skipped_file").fetchall() == [("fx-c", clip)]
+        assert db.con.execute("SELECT count(*) FROM source_value WHERE rel = ?",
+                              (clip,)).fetchone() == (1,)
+    assert adb.name_text(".fxdotfile") == ".fxdotfile" and adb.name_parts("fx.a/fx.b.c") == ["fx.a", "fx.b"]
+
+
+def test_a_media_file_is_presumed_to_hold_what_its_name_says(tmp_path):
+    """@AC-audience_db-34. A media file's folder names and its own are its tier's material;
+    the kit's layout folder, a text file's name and an excluded file's aren't."""
+    files = {"media/fx_clipq/fxvoiceq-one.mp3": CLIP, "media/fx_clipq/fxvoiceq-two.mp3": CLIP,
+             "media/fxleftq.mp3": CLIP, "fxtextnameq.md": "fxbody\n",
+             ".lectkit/not_material.txt": "fxleftq.mp3\n"}
+    with _built(tmp_path, files) as db:
+        rows = sorted(db.con.execute(
+            "SELECT text, rel, path, line FROM model_value WHERE kind = ?", (adb.NAME_KIND,)))
+        assert rows == [("fx clipq", "media/fx_clipq/fxvoiceq-one.mp3", "#name", 0),
+                        ("fxvoiceq-one", "media/fx_clipq/fxvoiceq-one.mp3", "#name", 0),
+                        ("fxvoiceq-two", "media/fx_clipq/fxvoiceq-two.mp3", "#name", 0)]
+        assert db.model_tiers("fx clipq") == {"fx-c"} and db.model_tiers("fxvoiceq-one") == {"fx-c"}
+        assert db.model_tiers("media") == set() and db.model_tiers("fxtextnameq") == set()
+        assert db.model_tiers("fxleftq") == set()
+        assert db.con.execute("SELECT count(*) FROM skipped_file").fetchone() == (3,)
+
+
+def test_every_audio_type_of_the_media_manifest_is_media_here(tmp_path):
+    """@AC-audience_db-35. One list of audio suffixes for the manifest and the database."""
+    from lectkit import media
+    assert media.AUDIO is adb.AUDIO_SUFFIXES and set(media.AUDIO) <= adb.MEDIA_SUFFIXES
+    files = {f"fx-clips/fxclipq{i}x{ext}": CLIP for i, ext in enumerate(media.AUDIO)}
+    reg, _ = setup(tmp_path, {**FILES, "fx-c": files})
+    out = tmp_path / "build" / "fx-c.sqlite"
+    rep = adb.build(reg, "fx-c", out)
+    assert rep.skipped_media == len(media.AUDIO)
+    with adb.AudienceDB(out) as db:
+        assert db.con.execute("SELECT count(*) FROM model_value WHERE kind = ? AND text LIKE "
+                              "'fxclipq%'", (adb.NAME_KIND,)).fetchone() == (len(media.AUDIO),)
+
+
+def test_renaming_a_media_file_makes_the_digest_and_kept_material_stale(tmp_path):
+    """@AC-audience_db-36. A clip's name is part of the store's digest and of the cache's key."""
+    from lectkit import material_cache
+    reg, _ = setup(tmp_path, {**FILES, "fx-c": {"fx-clips/fxbeforeq.mp3": CLIP}})
+    out = tmp_path / "build" / "fx-c.sqlite"
+    adb.build(reg, "fx-c", out)
+    with adb.AudienceDB(out) as db:
+        before = db.digests["fx-c"]
+    c = tmp_path / "stores" / "fx-c"
+    key = material_cache.MaterialCache(tmp_path / "kept", reg, "fx-c", "fx-register").key("fx-c")
+    (c / "fx-clips" / "fxbeforeq.mp3").rename(c / "fx-clips" / "fxafterq.mp3")
+    assert adb.store_digest("fx-c", c, True) != before
+    assert material_cache.MaterialCache(tmp_path / "kept", reg, "fx-c", "fx-register").key("fx-c") != key
+    adb.build(reg, "fx-c", out)
+    with adb.AudienceDB(out) as db:
+        assert db.model_tiers("fxafterq") == {"fx-c"} and db.model_tiers("fxbeforeq") == set()
+
+
+def test_a_syllable_display_line_is_read_as_whole_words(tmp_path):
+    """@AC-audience_db-37."""
+    line = "**Fxsyll:** FXA - bo / FXA / fxc - DE - fxe\n"
+    declared = "syllable_displays:\n- {opens: '**Fxsyll:**', syllable: ' - ', word: ' / '}\n"
+
+    def at(name):
+        (tmp_path / name).mkdir()
+        return tmp_path / name
+
+    def words(db):
+        (text,), = db.con.execute("SELECT text FROM source_value WHERE rel = 'fx-s.md' AND kind = 'line'")
+        (model,), = db.con.execute("SELECT text FROM model_value WHERE rel = 'fx-s.md' AND kind = 'line'")
+        assert text == model
+        return text.split()[1:]
+
+    with _built(at("a"), {".lectkit/structure.yaml": declared, "fx-s.md": line}) as db:
+        assert words(db) == ["FXAbo", "FXA", "fxcDEfxe"]
+    with _built(at("b"), {"fx-s.md": line}) as db:
+        assert words(db) == line.split()[1:]
+    for bad in ("syllable_displays: fx\n", "syllable_displays:\n- {opens: '**Fxsyll:**', syllable: ' - '}\n",
+                "syllable_displays:\n- {opens: ' ', syllable: ' - ', word: ' / '}\n"):
+        reg, _ = setup(at(str(len(bad))), {**FILES, "fx-c": {".lectkit/structure.yaml": bad}})
+        with pytest.raises(adb.BuildError, match="syllable_displays"):
+            adb.build(reg, "fx-c", tmp_path / "out.sqlite")
+
+
+def test_a_picture_is_read_by_the_description_its_file_carries(tmp_path, capsys):
+    """@AC-audience_db-38."""
+    from test_image_text import chunk, jpeg, png, tiff
+    files = {"fx-pics/fxnameq.jpg": jpeg(tiff(b"Fx drawing of a fxthingq with fxpaintq on it today.")),
+             "fx-pics/fxother.png": png(chunk(b"tEXt", b"Description\x00Fx second fxpictureq.")),
+             "fx-pics/fxbare.jpg": jpeg(None), "fx-pics/fxmoving.gif": b"GIF89a\xff\x00",
+             "fx-clip.mp3": b"\xff\xfb\x90\x00\xff"}
+    reg, reg_file = setup(tmp_path, {**FILES, "fx-c": files})
+    out = tmp_path / "build" / "fx-c.sqlite"
+    rep = adb.build(reg, "fx-c", out)
+    assert rep.skipped_media == 5 and rep.undescribed_pictures == 2
+    with adb.AudienceDB(out) as db:
+        rows = db.con.execute("SELECT rel, line, kind, text FROM source_value WHERE tier = 'fx-c' "
+                              "AND rel LIKE 'fx-pics/%' AND kind = 'line' ORDER BY rel").fetchall()
+        assert rows == [("fx-pics/fxnameq.jpg", 1, "line", "Fx drawing of a fxthingq with fxpaintq on it today."),
+                        ("fx-pics/fxother.png", 1, "line", "Fx second fxpictureq.")]
+        assert db.model_tiers("Fx second fxpictureq.") == {"fx-c"}
+        assert db.con.execute("SELECT count(*) FROM model_passage WHERE norm = "
+                              "'fx drawing of a fxthingq'").fetchone() == (1,)
+        assert db.model_tiers("fxnameq") == {"fx-c"}              # the name is still read
+        assert db.con.execute("SELECT tier, rel FROM undescribed_picture ORDER BY rel").fetchall() == [
+            ("fx-c", "fx-pics/fxbare.jpg"), ("fx-c", "fx-pics/fxmoving.gif")]
+        assert db.con.execute("SELECT count(*) FROM source_value WHERE rel = 'fx-clip.mp3' "
+                              "AND kind = 'line'").fetchone() == (0,)
+    import build_audience_db
+    assert build_audience_db.main(["--register", str(reg_file), "--audience", "fx-c",
+                                   "--out", str(tmp_path / "build" / "again.sqlite")]) == 0
+    assert "2 picture(s) carry no description" in capsys.readouterr().out
+
+
+def _material(db, rel):
+    return {text for (text,) in db.con.execute("SELECT text FROM model_value WHERE tier = 'fx-c' AND rel = ?", (rel,))}
+
+
+def _source(db, rel):
+    return {text for (text,) in db.con.execute("SELECT text FROM source_value WHERE tier = 'fx-c' AND rel = ?", (rel,))}
+
+
+def test_a_declared_heading_line_is_format(tmp_path):
+    """@AC-audience_db-39."""
+    note = "**FX HEAD**\nfxunder the head\n\n## Fx part\n\n**FX HEAD** fxmore\n\n**FX OTHER**\n"
+    declared = "headings:\n- '**FX HEAD**'\n- ' ## Fx part '\n"
+    (tmp_path / "a").mkdir()
+    with _built(tmp_path / "a", {".lectkit/structure.yaml": declared, "fx-h.md": note}) as db:
+        held, read = _material(db, "fx-h.md"), _source(db, "fx-h.md")
+        assert {"**FX HEAD**", "## Fx part"} <= read
+        assert "**FX HEAD**" not in held and "## Fx part" not in held
+        assert not any(x.startswith("**FX HEAD** fxunder") for x in held)      # no paragraph carries it either
+        assert {"fxunder the head", "**FX HEAD** fxmore", "**FX OTHER**"} <= held
+    (tmp_path / "b").mkdir()
+    with _built(tmp_path / "b", {"fx-h.md": note}) as db:
+        assert {"**FX HEAD**", "## Fx part"} <= _material(db, "fx-h.md")
+    for n, bad in enumerate(("headings: fx\n", "headings:\n- ' '\n", "headings: [1]\n", "headings: [\n")):
+        (tmp_path / f"bad{n}").mkdir()
+        reg, _ = setup(tmp_path / f"bad{n}", {**FILES, "fx-c": {".lectkit/structure.yaml": bad}})
+        with pytest.raises(adb.BuildError, match="structure.yaml"):
+            adb.build(reg, "fx-c", tmp_path / "out.sqlite")
+
+
+def test_a_body_line_of_declared_fields_is_format(tmp_path):
+    """@AC-audience_db-46."""
+    note = ("---\nfxkind: fxfrontq\n---\n\nfxlead words here\nfxkind: fxnounq\n"
+            "**Fxkind:** fxnounq  **Fx part name:** fxone, fxtwo\n\n"
+            "fxkind: fxa fxb fxc fxd\nfxother: fxnounq\n**Fxkind:** fxnounq  **Fxelse:** fxone\n"
+            "  fxkind: fxinsetq\nfxstatus: fxdoneq\n")
+    declared = "fields: [fxstatus]\nbody_fields: [fxkind, fx_part_name]\n"
+    cleared = {"fxkind: fxnounq", "**Fxkind:** fxnounq  **Fx part name:** fxone, fxtwo"}
+    (tmp_path / "a").mkdir()
+    with _built(tmp_path / "a", {".lectkit/structure.yaml": declared, "fx-b.md": note}) as db:
+        held, read = _material(db, "fx-b.md"), _source(db, "fx-b.md")
+        assert cleared <= read and not cleared & held
+        assert not any("fxlead words here fxkind" in x for x in held)       # no paragraph carries it
+        assert {"fxlead words here", "fxkind: fxa fxb fxc fxd", "fxother: fxnounq",
+                "**Fxkind:** fxnounq  **Fxelse:** fxone", "  fxkind: fxinsetq",
+                "fxstatus: fxdoneq", "fxfrontq"} <= held
+    (tmp_path / "b").mkdir()
+    with _built(tmp_path / "b", {"fx-b.md": note}) as db:
+        assert cleared <= _material(db, "fx-b.md")
+    for n, bad in enumerate(("body_fields: fx\n", "body_fields: ['fx kind']\n", "body_fields: [1]\n",
+                             "body_fields: [\n")):
+        (tmp_path / f"bad{n}").mkdir()
+        reg, _ = setup(tmp_path / f"bad{n}", {**FILES, "fx-c": {".lectkit/structure.yaml": bad}})
+        with pytest.raises(adb.BuildError, match="structure.yaml"):
+            adb.build(reg, "fx-c", tmp_path / "out.sqlite")
+
+
+def test_where_a_corpus_layer_places_its_units_is_a_join_field(tmp_path):
+    """@AC-audience_db-40."""
+    layer = ("---\nlayer:\n  follows:\n    fxnewq 2.0: fxlowq 1.0\n  precedes:\n    fxnewq 2.0: fxnextq 3.0\n"
+             "  fills:\n    g1: fxfillq\n---\n"
+             "- `fxnewq 2.0` fxunitq words\n")
+    with _built(tmp_path, {"corpus/fx/one.md": layer, "fx-notes/one.md": layer}) as db:
+        held, read = _material(db, "corpus/fx/one.md"), _source(db, "corpus/fx/one.md")
+        assert {"fxlowq 1.0", "fxnextq 3.0"} <= read and not {"fxlowq 1.0", "fxnextq 3.0"} & held
+        assert "fxfillq" in held and "- `fxnewq 2.0` fxunitq words" in held
+        assert "fxlowq 1.0" in _material(db, "fx-notes/one.md")
+
+
+def _held(path: Path) -> dict:
+    con = sqlite3.connect(path)
+    try:
+        return {
+            "source": con.execute("SELECT * FROM source_value ORDER BY rowid").fetchall(),
+            "model": con.execute("SELECT rel, path, kind, text, norm, tier, line FROM model_value "
+                                 "ORDER BY id").fetchall(),
+            "passage": con.execute("SELECT p.norm, v.rel, v.path, p.tier FROM model_passage p "
+                                   "JOIN model_value v ON v.id = p.value_id ORDER BY p.rowid").fetchall(),
+            "index": sorted(r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type = 'index' AND sql IS NOT NULL")),
+        }
+    finally:
+        con.close()
+
+
+def test_rows_are_the_same_however_many_are_written_at_once(tmp_path, monkeypatch):
+    """@AC-audience_db-3, @AC-audience_db-4. Writing rows in batches changes no row, and a
+    build limited to some tiers writes those tiers' rows exactly as a full build does."""
+    reg, _ = setup(tmp_path)
+    whole = tmp_path / "build" / "whole.sqlite"
+    adb.build(reg, "fx-c", whole)
+    want = _held(whole)
+    assert want["source"] and want["model"] and want["passage"]
+    assert want["index"] == ["model_norm", "passage_norm", "source_norm"]
+    monkeypatch.setattr(adb, "ROWS_AT_ONCE", 1)
+    singly = tmp_path / "build" / "singly.sqlite"
+    adb.build(reg, "fx-c", singly)
+    assert _held(singly) == want
+    part = tmp_path / "build" / "part.sqlite"
+    adb.build(reg, "fx-c", part, source_tiers={"fx-open"}, model_tiers={"fx-c"})
+    got = _held(part)
+    assert got["source"] == [r for r in want["source"] if r[0] == "fx-open"]
+    assert got["model"] == [r for r in want["model"] if r[5] == "fx-c"]
+    assert got["passage"] == [r for r in want["passage"] if r[3] == "fx-c"]

@@ -1,0 +1,8 @@
+format: page-wording
+description: >-
+  One rendered page's wording: its file name, title, lede, headings and notes, and its
+  links to other pages by page name. The kit holds the page's structure and none of its
+  words. Read by lectkit/site.py and the page's module in lectkit/pages/.
+files: ["render/pages/*.yaml"]
+lists:
+  links: {key: page}

@@ -1,0 +1,5 @@
+format: clause-linkings
+description: >-
+  Patterns that join two clauses, each identified by `id`.
+lists:
+  clause_linkings: {key: id}

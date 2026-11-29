@@ -1,0 +1,5 @@
+format: clitics
+description: >-
+  The clitics of a lect, each identified by `id`, with their forms and hosts.
+lists:
+  clitics: {key: id}

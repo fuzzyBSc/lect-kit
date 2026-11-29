@@ -1,0 +1,5 @@
+format: role-register
+description: >-
+  The participant roles constructions may name, each identified by `id`.
+lists:
+  roles: {key: id}

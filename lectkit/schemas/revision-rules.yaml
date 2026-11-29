@@ -1,0 +1,9 @@
+format: revision-rules
+description: >-
+  Which families of a store's guides carry revision stamps, what is no part of a guide's
+  content when two versions are compared, how a guide divides into sections, the labels a
+  change is given by its shape, and which revisions are counted but not listed. Read by
+  lectkit/revisions.py, where the fields are set out.
+files: ["render/revisions.yaml"]
+lists:
+  families: {key: family}

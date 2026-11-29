@@ -1,0 +1,8 @@
+format: phonology
+description: >-
+  The sound model: `segments` maps each phoneme, as spelled, to its description;
+  `resolutions` say how an ambiguous spelling is read; `allophony` holds the rules that
+  change a phoneme's sound. Resolutions and rules are identified by `id`.
+lists:
+  resolutions: {key: id}
+  allophony: {key: id}

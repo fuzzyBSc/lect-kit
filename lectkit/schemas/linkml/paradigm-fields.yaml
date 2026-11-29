@@ -1,0 +1,126 @@
+id: https://lect-kit.example/schemas/paradigm-fields
+name: paradigm-fields
+title: Field names of the paradigm data formats
+description: >-
+  Field names that paradigm data files write as keys, by format. Declared here, a name is a
+  format word (knowledge/spec_classification.md, "Format words need no grant"), so it is no
+  tier's material where it is written as a key. Everything written under a field stays the
+  store's material. Only names are declared (project custodian's ruling, 2026-11-13: keys
+  belong in the schemas and are cleared there).
+prefixes:
+  linkml: https://w3id.org/linkml/
+  lectkit: https://lect-kit.example/schemas/
+default_prefix: lectkit
+imports: [linkml:types, lectkit]
+classes:
+  AccentContoursFields:
+    description: >-
+      Files of the accent-contours format.
+    attributes:
+      peak_rule: {}
+  CaseTablesFields:
+    description: >-
+      Files of the case-tables format.
+    attributes:
+      before_clitics: {}
+      cases_by_final: {}
+      requires_final: {}
+      when_fills: {}
+  ClauseLinkingsFields:
+    description: >-
+      Files of the clause-linkings format.
+    attributes:
+      clause_linkings: {}
+      gloss_frame: {}
+  ClosedParadigmsFields:
+    description: >-
+      Files of the closed-paradigms format.
+    attributes:
+      filled_by: {}
+      pronoun_paradigm: {}
+      subject_expression: {}
+  CompoundsFields:
+    description: >-
+      Files of the compounds format.
+    attributes:
+      not_composed: {}
+  ConstructionsFields:
+    description: >-
+      Files of the constructions format.
+    attributes:
+      gloss_frame: {}
+      slot_unmodelled: {}
+      undecided_beside: {}
+  LectInflectionFields:
+    description: >-
+      Files of the lect-inflection format.
+    attributes:
+      stem_ends: {}
+  LectRegisterFields:
+    description: >-
+      Files of the lect-register format.
+    attributes:
+      ambiguous_names: {}
+      other_names: {}
+  LexemeRulesFields:
+    description: >-
+      Files of the lexeme-rules format.
+    attributes:
+      label_descriptions: {}
+  LexicalLinksFields:
+    description: >-
+      Files of the lexical-links format.
+    attributes:
+      a_lect: {}
+      b_lect: {}
+  LoanwordsFields:
+    description: >-
+      Files of the loanwords format.
+    attributes:
+      adaptation_rules: {}
+      community_loans: {}
+      loan_form: {}
+      loan_verbs: {}
+      native_form: {}
+      post_contact_items: {}
+      source_language: {}
+      word_initial: {}
+  PhonologyFields:
+    description: >-
+      Files of the phonology format.
+    attributes:
+      non_first: {}
+      closure_ms: {}
+      followed_by: {}
+      non_final: {}
+      right_is_coda: {}
+  RoleRegisterFields:
+    description: >-
+      Files of the role-register format.
+    attributes:
+      core_capable: {}
+  SuffixOrderFields:
+    description: >-
+      Files of the suffix-order format.
+    attributes:
+      noun_continuations: {}
+  SlotTableExtraFields:
+    description: >-
+      Further keys slot-table files write (slot-table.yaml declares the rest).
+    attributes:
+      alt_parts: {}
+      distinct_from: {}
+      stem_mode: {}
+  HistoricalSpellingExtraFields:
+    description: >-
+      Further keys historical-spelling registers write (historical-spelling.yaml declares the rest).
+    attributes:
+      held_back: {}
+  StoreDocumentFields:
+    description: >-
+      Field names a store's corpus documents and guides write in their frontmatter or
+      records and name in its settings (project custodian's ruling, 2026-11-13: the kit
+      declares fields rather than a store granting field names one by one).
+    attributes:
+      doc_id: {}
+      historical_spellings: {}

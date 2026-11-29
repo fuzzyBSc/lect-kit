@@ -1,0 +1,9 @@
+format: card-types
+description: >-
+  The kinds of flashcard note a store has: each kind's fields, its templates (a front and
+  a back for each card a note makes) and its style. Read by lectkit/pages/cards.py, where
+  the fields are set out.
+files: ["cards/types.yaml"]
+lists:
+  types: {key: name}
+  types/templates: {key: name}

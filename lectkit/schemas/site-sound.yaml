@@ -1,0 +1,9 @@
+format: site-sound
+description: >-
+  Sound for the marked words of a store's rendered site: whether it is on, the statement
+  that it is synthesised and the other words a reader sees, which of the store's segments
+  are which of the engine's classes of sound, where in the model each measured number is
+  held, and the synthesis numbers the model does not hold, which the store states as its
+  own borrowed defaults. The sound is made in the reader's browser and no recording is
+  published. Read by lectkit/sound.py, where the fields are set out.
+files: ["render/sound.yaml"]

@@ -1,0 +1,22 @@
+format: braille-rules
+description: >-
+  A store's braille: the page size, the file's encoding, the print code that non-lect text
+  is written in (every letter, digit, mark and indicator as dot numbers), the lect's own
+  rules (the graphemes with signs of their own, the markers, the indicators that mark a
+  lect word or passage), the cover page, how a page is walked and laid out, every word the
+  download control shows, and which pages get it. The kit holds no cell table. Read by
+  lectkit/braille.py, where the fields are set out.
+files: ["render/braille.yaml"]
+lists:
+  cover: {}
+  pages/skip: {}
+  pages/collections: {key: page}
+  walk/skip: {}
+  walk/root: {}
+  walk/place: {}
+  walk/parts/each: {}
+  walk/parts/place: {}
+  print/drop: {}
+  print/drop_categories: {}
+  print/alphabets: {}
+  print/runs: {}

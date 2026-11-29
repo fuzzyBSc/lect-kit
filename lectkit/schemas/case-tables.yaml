@@ -1,0 +1,4 @@
+format: case-tables
+description: >-
+  Suffix shapes conditioned by how a stem ends. `cases_by_final` maps a stem final to the
+  shape each cell takes after it. Any other section is kept as it is written.

@@ -1,0 +1,9 @@
+format: site
+description: >-
+  What every rendered page of a store shares: the folder the site sits under and the
+  language code of the pages' wording, what the site check holds the pages to, and the
+  words of the mark on the pages of a build for an audience above the site's own tier
+  (one row for each such audience, added in that tier's own layer). Read by lectkit/site.py.
+files: ["render/site.yaml"]
+lists:
+  audiences: {key: tier}

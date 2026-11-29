@@ -1,0 +1,24 @@
+format: derived-settings
+description: >-
+  A store's settings for the derived stage of the database build: every threshold and
+  list that decides one of its answers. `attestation` lists the lect-claim statuses that
+  count as `claiming` and as `withdrawing`. `meanings.max` caps a lexeme's listed
+  meanings. `sources.methods` lists the resolution methods credited as a source.
+  `boundaries.minimum_stem` is the shortest headword stem that competes with a cell spelt
+  the same. `evidence.minimum_root` is the shortest stem looked for in the corpus, and
+  `evidence.bare_root` lists the paradigms where the stem recorded alone counts.
+  `unaccounted` gives the shortest spelling listed (`minimum_length`), how many `rounds` of
+  suffix stripping may account for one, the letters stripping must leave (`minimum_root`),
+  and `suffixes` to strip beside the model's own. `phonology_examples` gives how many worked
+  examples each rule (`per_rule`) and each phoneme (`per_phoneme`) gets.
+  `constructions.subclass` names the lexeme field an operator's subclass is read from.
+  `meanings.wordlist` lists the corpus `rules` whose one-word units give their translation
+  as a meaning, the longest taken (`maximum_length`) and the `methods` credited.
+  `boundaries.rules` turns on suffix stripping for spellings no cell segments: `minimum_root`,
+  the words left `whole`, and spellings whose answer is `given`. `constructions.coverage`
+  says how role analyses are held to the catalogue: `predicate_roles`,
+  `subordinate_cells` (patterns), `adnominal` roles, the `case_parts` prefix, and the
+  catalogue field of a `fixed` expression's lexemes.
+  Read by lectkit/stages/derived.py. A section or key it doesn't read stops the build.
+files: [".lectkit/derived.yaml"]
+lists: {}

@@ -1,0 +1,28 @@
+/* Sentence builders in a chapter. */
+.lkb { border: 1px solid var(--line); border-radius: 6px; margin: 1rem 0; padding: .6rem .9rem; }
+.lkb p { margin: .3rem 0; }
+.lkb-title { color: var(--mute); font-size: .8rem; text-transform: uppercase; }
+.lkb-controls { display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
+.lkb-pick { display: flex; flex-direction: column; font-size: .85rem; max-width: 100%; }
+.lkb-label { color: var(--mute); }
+.lkb-pick select { font: inherit; padding: .3rem; max-width: 18rem; background: var(--bg);
+  color: var(--fg); border: 1px solid var(--line); border-radius: 4px; }
+.lkb-sentence { font-size: 1.2rem; font-weight: 600; }
+.lkb-word { display: inline-flex; flex-direction: column; margin-right: .5rem; vertical-align: top; }
+.lkb-state { color: var(--mute); font-size: .65rem; font-weight: 400; }
+.lkb-recorded .lkb-form { border-bottom: 2px solid var(--att); }
+.lkb-built .lkb-form, .lkb-shared .lkb-form, .lkb-listed .lkb-form { border-bottom: 2px dotted var(--mute); }
+.lkb-gloss { font-style: italic; }
+.lkb-sum { color: var(--mute); font-size: .85rem; }
+.lkb-clause { border-left: 3px solid var(--line); margin: .5rem 0; padding-left: .7rem; }
+.lkb-tools { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .4rem; }
+.lkb-tools button { font: inherit; font-size: .85rem; padding: .3rem .7rem; background: var(--bg); color: var(--fg);
+  border: 1px solid var(--line); border-radius: 4px; cursor: pointer; }
+.lkb-tools button[aria-pressed="true"] { border-color: var(--fg); }
+.lkb-said-label { color: var(--mute); margin: .3rem 0 0; }
+/* Role colours: a role's word, its menu and its phrase in the line share one. */
+.lkb-c0 { --lkb-c: #1f77b4; } .lkb-c1 { --lkb-c: #d62728; } .lkb-c2 { --lkb-c: #2ca02c; }
+.lkb-c3 { --lkb-c: #9467bd; } .lkb-c4 { --lkb-c: #e377c2; } .lkb-c5 { --lkb-c: #17becf; } .lkb-ch { --lkb-c: #ff7f0e; }
+.lkb-word[class*="lkb-c"] { border-top: 3px solid var(--lkb-c); padding-top: .1rem; }
+.lkb-gloss [class*="lkb-c"] { text-decoration: underline 3px var(--lkb-c); text-underline-offset: 3px; }
+.lkb-pick[class*="lkb-c"] .lkb-label { border-left: 4px solid var(--lkb-c); padding-left: .3rem; }

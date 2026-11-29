@@ -41,7 +41,9 @@ def main(argv: list[str] | None = None) -> int:
     print(f"[BUILT] {rep.audience} ({', '.join(rep.tiers)}): {rep.files} file(s), "
           f"{rep.source_values} source value(s), {rep.model_values} model value(s)")
     if rep.skipped_media:
-        print(f"[NOTE] {rep.skipped_media} media file(s) hold no text and weren't read")
+        print(f"[NOTE] {rep.skipped_media} media file(s) weren't read: each is screened by its name")
+    if rep.undescribed_pictures:
+        print(f"[NOTE] {rep.undescribed_pictures} picture(s) carry no description: a screen holds each one")
     return 0
 
 

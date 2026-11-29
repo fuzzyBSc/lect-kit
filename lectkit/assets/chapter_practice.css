@@ -1,0 +1,78 @@
+/* Practice in a chapter: a question's controls above its answer fold. */
+.lkq { color: var(--mute); font-size: .9rem; margin: .4rem 0 1rem; }
+.lkq-progress { margin: .2rem 0; }
+.lkq-only { display: block; margin: .2rem 0; cursor: pointer; }
+.lkq-item { border-left: 3px solid var(--accent); margin: .5rem 0; padding: .3rem .8rem; }
+.lkq-item > p { margin: .25rem 0; }
+.lkq-ask { color: var(--mute); font-size: .85rem; }
+.lkq-controls { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+.lkq-line, .lkq-tray { display: flex; flex-wrap: wrap; gap: .3rem; flex-basis: 100%; min-height: 2.2rem; }
+.lkq-line { border-bottom: 1px dashed var(--line); padding-bottom: .3rem; }
+.lkq-item button, .lkq-input { font: inherit; padding: .3rem .7rem; border: 1px solid var(--line);
+  border-radius: 4px; background: var(--bg); color: var(--fg); }
+.lkq-item button { cursor: pointer; }
+.lkq-item button:disabled { opacity: .45; cursor: default; }
+.lkq-tile { font-weight: 600; }
+.lkq-option { text-align: left; }
+.lkq-picked, .lkq-done .lkq-placed { background: var(--attbg); }
+.lkq-said { font-weight: 600; min-height: 1.2rem; }
+.lkq-item[data-result="right"] .lkq-said { color: var(--att); }
+.lkq-source { color: var(--mute); font-size: .85rem; }
+.lkq-before { border-left-color: var(--att); }
+.lkq-show { font-size: .85rem; }
+.lkq-group { border-top: 1px solid var(--line); margin-top: 1.2rem; padding-top: .4rem; }
+.lkq-note, .lkq-from, .lkq-lect { color: var(--mute); font-size: .9rem; }
+.lkq-about { font-weight: 600; margin: .2rem 0; }
+.lkq-how { margin: .3rem 0; }
+.lkq-place { margin: 1.5rem 0; }
+.lkq-placement button, .lkq-groups button, .lkq-screen button { font: inherit; padding: .3rem .7rem; margin: .2rem .3rem .2rem 0;
+  border: 1px solid var(--line); border-radius: 4px; background: var(--bg); color: var(--fg); cursor: pointer; }
+.lkq-place-result { font-weight: 600; }
+.lkq-held { outline: 3px solid var(--accent); font-weight: 600; }
+/* What a room of people uses: one thing at a time, large. */
+.lkq-screen { position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column; overflow: hidden;
+  background: var(--bg); color: var(--fg); font-size: clamp(1.15rem, 2.4vw, 2.6rem); line-height: 1.35; }
+.lkq-bar, .lkq-nav { display: flex; flex-wrap: wrap; align-items: center; gap: .5em; padding: .4em 4vw; font-size: .7em; }
+.lkq-bar { border-bottom: 1px solid var(--line); }
+.lkq-nav { border-top: 1px solid var(--line); justify-content: space-between; }
+.lkq-bar .lkq-where { flex: 1; color: var(--mute); }
+.lkq-main { flex: 1; overflow: auto; padding: 3vh 4vw; }
+.lkq-main .lkq-item { border: 0; padding: 0; }
+.lkq-main .lkq-item button, .lkq-main .lkq-input { font-size: 1em; }
+.lkq-call { font-weight: 600; font-size: 1.4em; }
+.lkq-deck { display: grid; grid-template-columns: repeat(auto-fill, minmax(9em, 1fr)); gap: .5em; }
+.lkq-card { min-height: 4em; }
+.lkq-card[data-up="0"] { color: transparent; background: var(--line); }
+.lkq-matched { background: var(--attbg); }
+.lkq-cards table { border-collapse: collapse; margin: 0 0 1.5em; width: 100%; table-layout: fixed; break-inside: avoid; }
+.lkq-cards td { border: 1px solid var(--fg); padding: .6em; text-align: center; font-size: .6em; height: 4em; }
+@media print {
+  html.lkq-printing body > :not(.lkq-screen) { display: none; }
+  html.lkq-printing .lkq-screen { position: static; overflow: visible; font-size: 1.4rem; }
+  html.lkq-printing .lkq-bar, html.lkq-printing .lkq-nav, html.lkq-printing .lkq-main > :not(.lkq-cards) { display: none; }
+}
+/* A chapter's practice as a sheet to print, in place of the page. */
+.lkq-sheet { display: none; }
+html.lkq-print body > :not(.lkq-sheet) { display: none; }
+html.lkq-print .lkq-sheet { display: block; max-width: 46rem; margin: 0 auto; padding: 1rem 16px; background: #fff; color: #000; }
+.lkq-sheet-bar { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 1rem; }
+.lkq-sheet button { font: inherit; padding: .3rem .7rem; border: 1px solid #888; border-radius: 4px; background: #fff; color: #000; cursor: pointer; }
+.lkq-pq { break-inside: avoid; margin: 0 0 1.2rem; }
+.lkq-pask { display: flex; gap: .5rem; align-items: baseline; }
+.lkq-pask p { margin: 0; }
+.lkq-pn { font-weight: 600; }
+.lkq-popts { list-style: none; margin: .3rem 0 0; padding-left: 1.5rem; }
+.lkq-popts li::before { content: "\2610\00a0"; }
+.lkq-ptiles { margin: .3rem 0 0; padding-left: 1.5rem; }
+.lkq-ptile { display: inline-block; border: 1px solid #555; border-radius: 4px; padding: .1rem .5rem; margin: 0 .4rem .4rem 0; }
+.lkq-pwrite { border-bottom: 1px solid #888; height: 2rem; margin-left: 1.5rem; }
+.lkq-pkey { break-before: page; margin-top: 2rem; }
+.lkq-pans { break-inside: avoid; margin: 0 0 .6rem; }
+.lkq-pans > p { margin: 0; }
+/* The site's sound over a room's screen. */
+body .lectkit-sound-pop { z-index: 1001; }
+@media print {
+  .lkq-sheet-bar { display: none; }
+  html:not(.lkq-print):not(.lkq-printing) .lkq, html:not(.lkq-print):not(.lkq-printing) .lkq-item,
+  html:not(.lkq-print):not(.lkq-printing) .lkq-group { display: none; }
+}

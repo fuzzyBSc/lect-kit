@@ -1,0 +1,53 @@
+/* The paradigm trainer: controls, the card that asks, the reveal and the meters. Colours
+   are the site's own variables. */
+.lkd-panel { border: 1px solid var(--line); border-radius: 6px; padding: .8rem 1rem; margin: 1rem 0; background: var(--bg); }
+.lkd-controls { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: flex-end; }
+.lkd-ctl label { display: block; font-size: .78rem; color: var(--mute); }
+.lkd select, .lkd button, .lkd input { font: inherit; padding: .35rem .6rem; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); color: var(--fg); }
+.lkd button { background: var(--head); cursor: pointer; }
+.lkd button:disabled { opacity: .5; cursor: default; }
+#lkd-note { flex: 1 1 100%; margin: 0; }
+#lkd-hw { border: 0; margin: .2rem 0; font-size: 1.5rem; }
+.lkd-gloss { font-size: 1rem; font-weight: normal; color: var(--mute); }
+#lkd-ask { font-size: 1.1rem; margin: .4rem 0 .1rem; }
+.lkd-row { display: flex; flex-wrap: wrap; gap: .5rem; margin: .6rem 0; }
+#lkd-guess { flex: 1 1 14rem; min-width: 0; font-size: 1.1rem; }
+#lkd-guess.lkd-good { border-color: var(--att); background: var(--attbg); }
+#lkd-guess.lkd-bad { border-color: #a3312a; }
+.lkd-banner { font-weight: 600; margin: .6rem 0 .2rem; }
+.lkd-banner.lkd-good { color: var(--att); }
+.lkd-banner.lkd-bad { color: #a3312a; }
+.lkd-form strong { font-size: 1.3rem; }
+.lkd-badge { display: inline-block; font-size: .75rem; font-weight: 600; padding: 0 .4rem; border: 1px solid var(--line); border-radius: 3px; color: var(--mute); }
+.lkd-badge.lkd-rec { color: var(--att); background: var(--attbg); border-color: var(--att); }
+.lkd-meters { display: flex; flex-wrap: wrap; gap: .6rem 1.6rem; }
+.lkd-meter b { display: block; font-size: 1.3rem; }
+.lkd-meter span { font-size: .78rem; color: var(--mute); }
+.lkd details { margin: .3rem 0; }
+.lkd summary { cursor: pointer; font-weight: 600; }
+.lkd-diff .lkd-bad { color: #a3312a; text-decoration: line-through; }
+.lkd-diff .lkd-add { color: var(--att); text-decoration: underline; }
+.lkd-diff { font-weight: 600; letter-spacing: .03em; }
+.lkd-fix { border-left: 3px solid var(--accent); padding: .1rem .8rem; margin: .6rem 0; }
+.lkd-fix h4 { margin: .3rem 0; font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; color: var(--mute); }
+.lkd-fix p { margin: .25rem 0; }
+.lkd-cover { flex: 1 1 14rem; }
+.lkd-bar { display: block; height: 4px; background: var(--line); margin-top: .2rem; }
+.lkd-bar i { display: block; height: 4px; width: 0; background: var(--att); }
+#lkd-given { font-size: 1.1rem; margin: .2rem 0; }
+#lkd-given strong { font-size: 1.3rem; }
+.lkd-lesson { border-left: 3px solid var(--accent); padding: .1rem .8rem; margin: .6rem 0; }
+/* The class card: over the page on screen, alone on paper. */
+.lkd-classcard { position: fixed; inset: 0; z-index: 1000; overflow: auto; padding: 1rem 16px; background: var(--bg); color: var(--fg); }
+.lkd-classcard table { border-collapse: collapse; margin: .6rem 0; }
+.lkd-classcard th, .lkd-classcard td { border: 1px solid var(--line); padding: .3rem .6rem; text-align: left; }
+.lkd-classcard td { font-weight: 600; }
+.lkd-classcard td.lkd-card-none { color: var(--mute); font-weight: normal; }
+.lkd-card-bar { display: flex; gap: .5rem; }
+.lkd-card-bar button { font: inherit; padding: .35rem .6rem; border: 1px solid var(--line); border-radius: 4px; background: var(--head); color: var(--fg); cursor: pointer; }
+@media print {
+  html.lkd-printing body > :not(.lkd-classcard) { display: none; }
+  html.lkd-printing .lkd-classcard { position: static; overflow: visible; background: #fff; color: #000; }
+  html.lkd-printing .lkd-card-bar { display: none; }
+  html.lkd-printing .lkd-classcard th, html.lkd-printing .lkd-classcard td { border-color: #000; }
+}

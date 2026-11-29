@@ -1,0 +1,9 @@
+format: guide-checks
+description: >-
+  A store's rules for checking its guides against its database: which block kinds cite,
+  how a block names what it cites, what a lect label means, which guides need a block
+  resting on a recorded sentence, what a link may name, and which line opens a section
+  of a guide. Read by
+  lectkit/guide_checks.py, where the fields are set out.
+files: [".lectkit/guides.yaml"]
+lists: {}

@@ -1,0 +1,7 @@
+format: phoneme-sequences
+description: >-
+  The pairs of sounds that may stand next to each other. Each list is named for a position
+  in the word and holds pairs written as two phonemes with a space between.
+files: ["paradigm/phoneme-sequences.yaml"]
+lists:
+  "*": {}

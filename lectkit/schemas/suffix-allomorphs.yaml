@@ -1,0 +1,7 @@
+format: suffix-allomorphs
+description: >-
+  Every surface shape of every suffix, identified by `surface`, with the canonical suffix
+  it is a shape of.
+files: ["paradigm/suffix-allomorphs.yaml"]
+lists:
+  suffixes: {key: surface}

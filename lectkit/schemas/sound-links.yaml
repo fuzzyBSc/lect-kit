@@ -1,0 +1,6 @@
+format: sound-links
+description: >-
+  Sound correspondences between two lects, each identified by `id`.
+files: ["paradigm/links/sound.yaml"]
+lists:
+  correspondences: {key: id}

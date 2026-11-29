@@ -1,0 +1,9 @@
+format: suffix-order
+description: >-
+  Which slot may follow which. Each row names a `from` slot and a `to` slot. A list
+  whose name ends in `_continuations` holds the pairs that are allowed, and `excluded`
+  the pairs that are ruled out. Rows carry no identifier and stack by value.
+files: ["paradigm/morphotactics.yaml"]
+lists:
+  "*_continuations": {}
+  excluded: {}

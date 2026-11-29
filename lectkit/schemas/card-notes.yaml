@@ -1,0 +1,8 @@
+format: card-notes
+description: >-
+  Flashcard notes: each with an id, its kind, its tier, the decks it is in, its tags and
+  the value of each field. A file may give the kind, tier and date of change its notes
+  share. Read by lectkit/pages/cards.py, where the fields are set out.
+files: ["cards/notes/*.yaml"]
+lists:
+  notes: {key: id}

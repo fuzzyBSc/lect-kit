@@ -130,3 +130,15 @@ Feature: Layered files
     Given a layer file with a repeated key, or bytes that aren't text
     When a person runs python scripts/compose_layers.py
     Then the error is written to the error stream, nothing is written as output, and the command exits 1
+
+  @AC-layered_files-19
+  Scenario: The fast parser reads a file exactly as the pure parser does
+    Given a file with comments, an anchor and its alias, flow and block collections, a block scalar holding a hash and a quoted scalar
+    When the fast C parser and the pure parser each read it
+    Then they give the same data, and every value the same start line and scalar span
+
+  @AC-layered_files-20
+  Scenario: The reading rules hold under the fast parser
+    Given the same file read through the kit's reader
+    Then no and on stay text, the date stays text, and only true is a boolean
+    And a repeated key is still an error

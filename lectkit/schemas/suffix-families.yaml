@@ -1,0 +1,8 @@
+format: suffix-families
+description: >-
+  Families of suffix shapes: each family is identified by its `canonical` shape and lists
+  under `variants` every shape that belongs to it. A consumer that meets one of the shapes
+  as a name can go to whatever is filed under the family's canonical shape.
+files: ["paradigm/suffix-families.yaml"]
+lists:
+  families: {key: canonical}

@@ -1,0 +1,8 @@
+/* The citation block (guide_blocks.Blocks.cited): one rule set, carried by every page that
+   shows a recorded unit. No page restyles the block or anything in it. */
+.cited{border-left:3px solid var(--line);margin:.9rem 0;padding:.1rem .8rem}
+.cited p{margin:.15rem 0}
+.cited code{font-family:inherit;font-weight:600}
+.c-cite{color:var(--mute);font-size:.85rem}
+.c-hist{color:var(--mute);font-style:italic}
+.c-hit{background:var(--attbg);color:var(--att);padding:0 .1rem}
