@@ -3,6 +3,12 @@
 lect-kit needs examples and tests, and they can't use the language of any community that
 uses the kit. That leaves two choices, and we use both.
 
+The complete worked example is a repository of its own,
+[lect-kit-japanese](https://github.com/fuzzyBSc/lect-kit-japanese). It builds every part of
+the kit from a small model of Japanese and a few public-domain passages, and it has a quick
+start and a walkthrough. The files in `japanese/` here are a few small pieces the kit's own
+tests use.
+
 ## Why Japanese
 
 We first planned a made-up demo language and dropped the idea. A made-up language goes

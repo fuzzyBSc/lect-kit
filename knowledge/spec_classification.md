@@ -1168,7 +1168,8 @@ holds the classified stores they need.
   own encoding. An annotated tag's whole object is screened the same way. All of these
   are published with the push. An update git sends that the hook can't read refuses.
   Any hold, gap or failure refuses the push. A store whose tier has `remote: none`
-  refuses every push.
+  refuses every push. A store no tier sits above has nothing to screen against, so it
+  pushes as it commits (`features/commit_hooks.feature` @AC-commit_hooks-22).
 - **Installing.** `install_hooks.py` writes both hooks into a store's checkout. Each
   names the register, the store's tier and the kit by absolute path. It won't replace a
   hook it didn't write unless told to.

@@ -368,3 +368,11 @@ Feature: Generating every predicted form from the model tables
     Then form, form_step, form_alternant and lexeme_paradigm hold rows for those lexemes only, and no cell of a closed table
     And each of their cells has the surface, segmented form, key, steps and alternants the full build gives it
     And a build asked for no particular lexemes builds every cell, exactly as before
+
+  @AC-cells_stage-49
+  Scenario: A lect's own cells are keyed under the store's orthography fold, as the join keys its tokens
+    Given a lect with its own inflection file, and a store orthography file whose fold keeps combining marks
+    When the store is built
+    Then the key of each of the lect's cells keeps the marks its surface carries, as the join's key of the same spelling does
+    And the matcher the cells stage reports for the lect folds as that orthography file says
+    And a store with no orthography file keys the lect's cells with the default fold, as before

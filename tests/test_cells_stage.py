@@ -1072,3 +1072,34 @@ def test_a_build_asked_for_some_lexemes(con, tmp_path, kit_schemas):
         assert sorted(by_paradigm) == ["fx-nouns", "fx-verbs"] and sorted(by_lect) == ["fx1"]
         assert form_key(by_lect["fx1"], "TOKE-KO") == "tokeko"
     assert not (store / "data").exists()                  # a scratch build writes no store
+
+
+MARK_FILES = {
+    P + "lects.yaml": "lects:\n  - {id: fx1, name: Lect One, model: lects/fx1}\n",
+    P + "lects/fx1/phonology.yaml": "lect: fx1\northography: {graphemes: [p, k, e, é, o]}\nvowels: [e, é, o]\n",
+    P + "lects/fx1/lexicon.yaml": "lect: fx1\nwords:\n  - {id: 'fx1:pe', headword: pé, pos: nominal}\n",
+    P + "lects/fx1/inflection.yaml": "lect: fx1\nslots:\n  - {id: s-one, pos: nominal, allomorphs: [{form: ko}]}\n",
+}
+MARK_ORTHOGRAPHY = ("graphemes:\n  - {grapheme: p}\n  - {grapheme: k}\n  - {grapheme: e}\n"
+                    "  - {grapheme: é}\n  - {grapheme: o}\nfold: {marks: false}\n")
+
+
+@pytest.mark.parametrize("orthography, key", [(MARK_ORTHOGRAPHY, "péko"), (None, "peko")])
+def test_a_lects_cells_are_keyed_under_the_store_fold(tmp_path, orthography, key):
+    """@AC-cells_stage-49. With the store's orthography folding no marks, the cell's key keeps
+    é, as the join's own key of that spelling does; the reported matcher folds the same way;
+    with no orthography file the default fold takes the mark off."""
+    import unicodedata
+    files = dict(MARK_FILES)
+    if orthography:
+        files[P + "orthography.yaml"] = orthography
+    store = write(tmp_path / "fx-open", files)
+    build(store)
+    c = db.connect_ro(store)
+    try:
+        got = q(c, "SELECT key FROM form WHERE lexeme_id = 'fx1:pe' AND slot = 's-one'")
+        assert [unicodedata.normalize("NFC", k) for (k,) in got] == [key]
+        _, by_lect = cells.matchers(c)
+        assert unicodedata.normalize("NFC", form_key(by_lect["fx1"], "péko")) == key
+    finally:
+        c.close()

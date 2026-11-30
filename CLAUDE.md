@@ -23,6 +23,13 @@ update the matching `docs/` page in plain language. In short:
 - Examples use the Japanese demo in `examples/demo/japanese/`, and tests can also use
   the abstract fixtures in `examples/demo/fixtures/`. Read `examples/demo/README.md`
   before adding to either.
+- The complete worked example is its own repository,
+  [lect-kit-japanese](https://github.com/fuzzyBSc/lect-kit-japanese), with its own tier
+  register: Japanese tiers screen Japanese material and no other project's register
+  screens it (*Project custodian's ruling, 2026-11-30*). CI runs its completeness test
+  against the kit being changed, so a change that adds or changes a format, a stage or a
+  page also brings that repository up to date (its `/demo-sync` skill), in a change of its
+  own there.
 - Restricted-term lists stay in the project that owns them. The checker reads them from
   there when it runs. Never write one into this repository.
 - The repository is public, so read the whole diff and run

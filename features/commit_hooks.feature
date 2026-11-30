@@ -144,3 +144,9 @@ Feature: Commit and push hooks
     When a commit is made whose message carries fx-a material
     Then the commit-msg hook refuses it and nothing is committed
     And the same change with a clean message commits
+
+  @AC-commit_hooks-22
+  Scenario: A store with no tier above it pushes as it commits
+    Given a register whose only tier is fx-open, with remote: allowed
+    When someone commits and pushes there
+    Then both go ahead, because no tier sits above it and nothing can be hidden from one

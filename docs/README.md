@@ -23,6 +23,9 @@ what stays in a community's hands.
 - [What goes in this repository](content_rules.md): why the kit holds none of your
   language.
 - [The demo](../examples/demo/README.md): why the examples use Japanese.
+- [The Japanese worked example](https://github.com/fuzzyBSc/lect-kit-japanese): a complete
+  small language built with the kit, with a quick start and a walkthrough. Start there to
+  learn the kit by using it.
 
 To see what each part of the kit is meant to do, read the files in `features/`. Each
 one says who a part is for, what it does and why, and lists the behaviours someone could
