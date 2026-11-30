@@ -605,7 +605,7 @@ def test_table_cells_enter_a_template(con):
 def test_a_cell_built_two_ways_is_one(con):
     """@AC-cells_stage-14. The slot list and the template both build it; form holds it once."""
     assert q(con, "SELECT count(*), max(paradigm) FROM form WHERE lexeme_id = 'fx1:toke' "
-                  "AND slot = 's-one'") == [(1, None)]
+                  "AND slot = 's-one'") == [(1, "fx1")]
     assert q(con, "SELECT surface FROM form WHERE lexeme_id = 'fx1:toke' AND slot = 's-zero'") == [
         ("toke",)]
 
@@ -1103,3 +1103,21 @@ def test_a_lects_cells_are_keyed_under_the_store_fold(tmp_path, orthography, key
         assert unicodedata.normalize("NFC", form_key(by_lect["fx1"], "péko")) == key
     finally:
         c.close()
+
+
+def test_a_lects_slot_cells_name_the_lect(con):
+    """@AC-cells_stage-50. Slot cells and their stacked cells name the lect, the paradigm
+    lexeme_paradigm files the word under; templates keep their names; tables carry none."""
+    assert q(con, "SELECT DISTINCT paradigm FROM form WHERE lexeme_id = 'fx1:toke' AND slot = 's-one'") == [
+        ("fx1",)]
+    stacked = q(con, "SELECT DISTINCT paradigm FROM form WHERE lect = 'fx1' AND slot LIKE 's-%+%' "
+                     "AND lexeme_id NOT LIKE 'fx1:tab-%' AND lexeme_id IN (SELECT lexeme_id FROM lexeme_paradigm)")
+    assert ("fx1",) in stacked
+    assert q(con, "SELECT DISTINCT paradigm FROM form WHERE lexeme_id = 'fx1:toke' AND slot = 's-zero+s-cl1'") == [
+        ("t-nom",)]
+    assert q(con, "SELECT DISTINCT paradigm FROM form WHERE lexeme_id = 'fx1:tab-one' OR "
+                  "lexeme_id LIKE 'fx1:tab-one.%' AND slot LIKE 'table:%'") == [(None,)]
+    filed = {r[0] for r in q(con, "SELECT lexeme_id FROM lexeme_paradigm WHERE paradigm = 'fx1'")}
+    built = {r[0] for r in q(con, "SELECT DISTINCT lexeme_id FROM form WHERE paradigm = 'fx1'")}
+    assert built and built <= filed
+

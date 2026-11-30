@@ -4,7 +4,8 @@ A slot holds ordered rows (`allomorphs`): the first whose `when` holds gives the
 may drop graphemes, rewrite the stem, say there is no form (`none`), or move the stem to
 another class (`yields`). A slot with `after` is built on the forms of the slots it names.
 A slot with `paradigm` is a closed table: listed, not built. A template orders slots into
-positions, and each word is built through them. The engine reads these fields of the
+positions, and each word is built through them. A cell a slot builds on a word names the
+lect as its paradigm, the name its words are filed under; a template's names the template. The engine reads these fields of the
 format and no others.
 """
 from __future__ import annotations
@@ -82,11 +83,12 @@ class Inflection:
                 if got is _NONE:
                     continue
                 if got is None:
-                    yield Cell(w.id, sl["id"], self.lect, None, (w.tier, self.tier[sl["id"]]))
+                    yield Cell(w.id, sl["id"], self.lect, None, (w.tier, self.tier[sl["id"]]),
+                               paradigm=self.lect)
                     continue
                 form, feats = got
                 if not sl.get("bound"):
-                    yield Cell(w.id, sl["id"], self.lect, form, (w.tier,))
+                    yield Cell(w.id, sl["id"], self.lect, form, (w.tier,), paradigm=self.lect)
                 yield from self._extend(w, form, feats, [sl["id"]])
 
     def _extend(self, host: Host, form: Form, feats: dict, path: list[str]) -> Iterator[Cell]:
@@ -100,7 +102,8 @@ class Inflection:
                 continue
             new, nf = got
             if not nxt.get("bound"):
-                yield Cell(host.id, "+".join(path + [nxt["id"]]), self.lect, new, (host.tier,))
+                yield Cell(host.id, "+".join(path + [nxt["id"]]), self.lect, new, (host.tier,),
+                           paradigm=None if host.table else self.lect)
             yield from self._extend(host, new, nf, path + [nxt["id"]])
 
     # --- closed tables -----------------------------------------------------------------

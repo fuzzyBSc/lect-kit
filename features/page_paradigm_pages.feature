@@ -248,3 +248,10 @@ Feature: The paradigm pages
     Then the cell carries the other utterance alone, and the unit held back is counted
     And an attested cell left with no utterance is shown as not recorded (the join's unexamined, with no word of how an attestation was chosen), and is counted
     And a store that doesn't say how a block cites is not asked whether a citation of the unit's place would find it alone
+
+  @AC-page_paradigm_pages-32
+  Scenario: The wording can narrow the page to the words of some parts of speech
+    Given a paradigm whose lexemes are of different parts of speech
+    When the wording gives `pos`, the page lists only the lexemes that have one of them, and their cells alone are counted
+    And when it gives `not_pos`, the page leaves out the lexemes that have one of those
+    And with neither, every built lexeme of the paradigm is listed, as before

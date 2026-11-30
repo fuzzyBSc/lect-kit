@@ -863,3 +863,19 @@ def test_a_cell_with_no_unit_at_all_brings_its_status_where_the_tables_lack_it(t
     ids = [s[0] for s in data["statuses"]]
     assert "unexamined" in ids and lexeme("stemA-x")["c"]["s-two"][0][1]["s"] == ids.index("unexamined")
     assert "w" not in lexeme("stemA-x")["c"]["s-two"][0][1] and "a" not in lexeme("stemA-x")["c"]["s-two"][0][1]
+
+
+@pytest.mark.parametrize("change, listed", [
+    ({"pos": ["fx-noun"]}, ["stemA-x"]), ({"not_pos": "fx-noun"}, ["stemB-x"]),
+    ({"pos": ["fx-verb"]}, []), ({}, ["stemA-x", "stemB-x"])])
+def test_wording_narrows_lexemes_by_part_of_speech(store, change, listed):
+    """@AC-page_paradigm_pages-32. stemA is a noun and an adjective, stemB has no part of
+    speech: `pos` keeps only words with one listed, `not_pos` drops them, and the cell count
+    follows the lexemes listed."""
+    rep, _, data, _ = render(store, worded(**change))
+    assert [row[0] for row in data["lex"]] == listed
+    assert rep.counts["fx-page"]["lexemes"] == len(listed)
+    full = render(store)[0].counts["fx-page"].get("cells", 0)
+    got = rep.counts["fx-page"].get("cells", 0)
+    assert (got == full) if len(listed) == 2 else (got < full)
+
