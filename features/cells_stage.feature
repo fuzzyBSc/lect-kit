@@ -376,3 +376,10 @@ Feature: Generating every predicted form from the model tables
     Then the key of each of the lect's cells keeps the marks its surface carries, as the join's key of the same spelling does
     And the matcher the cells stage reports for the lect folds as that orthography file says
     And a store with no orthography file keys the lect's cells with the default fold, as before
+
+  @AC-cells_stage-50
+  Scenario: A lect's own slots build cells under the lect's name, as its words are filed
+    Given a lect with its own inflection file whose slots build cells on its words
+    When the store is built
+    Then each of those cells, and each cell stacked on one by `after`, names the lect as its paradigm, the name lexeme_paradigm files the word under
+    And a template's cells still carry the template's name, and a closed table's cells carry none

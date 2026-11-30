@@ -103,7 +103,10 @@ its graphemes from the lect's sound file and its fold from the store's orthograp
 fold the join keys tokens under, or the default fold where there is none
 (`features/cells_stage.feature` @AC-cells_stage-49). A scope can be lifted and a veto
 can't: what a lifted scope would build goes to `scope_candidate`, never to `form`.
-`form_step.alt` is 0 for the cell's own form and 1 + n for alternant n.
+A cell a lect's own slot builds on one of its words, or stacks on such a cell, names the
+lect as its `paradigm`, the name `lexeme_paradigm` files the word under, so a page that
+asks for the lect's paradigm finds its forms; a template's cell names the template and a
+closed table's names none (@AC-cells_stage-50). `form_step.alt` is 0 for the cell's own form and 1 + n for alternant n.
 
 `lexeme_paradigm` has a row for each lexeme of a generation file, and for each lexeme of a
 lect's own register under the lect's id (stem, class where it has one, parts of speech as

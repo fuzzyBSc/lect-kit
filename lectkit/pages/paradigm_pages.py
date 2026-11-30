@@ -33,6 +33,7 @@ The module holds no paradigm. A page's wording file names it:
     slots        {slot: label, or {label, gloss, group}}. A gloss says {gloss} where the
                  lexeme's own gloss goes
     hide_slots   name patterns of slots that are not shown
+    pos, not_pos the parts of speech a listed lexeme has one of, and has none of
     other_group  the group of a slot the slot table lacks and nothing else places
     compose      how a slot with no label takes one from the labelled slots its name joins:
                  {separator, join, cut: [...], alternatives, fallback, group}
@@ -102,6 +103,10 @@ UNCREDITED_COUNT = "recorded cells shown as not recorded: no unit the citing-blo
 
 def _plain(value: object) -> str:
     return one_line(str(value if value is not None else "").translate(_MARKS))
+
+
+def _as_list(v) -> list:
+    return [] if v is None else list(v) if isinstance(v, (list, tuple)) else [v]
 
 
 def _map(wording: dict, key: str) -> dict:
@@ -394,6 +399,15 @@ def render(ctx: PageContext) -> str:
         "  FROM lexeme_paradigm lp JOIN lexeme x ON x.id = lp.lexeme_id"
         "  LEFT JOIN lexeme_summary s ON s.lexeme_id = lp.lexeme_id"
         " WHERE lp.paradigm = ? AND lp.built = 1 ORDER BY x.file, x.ord, x.id", (paradigm,)).fetchall()
+    want_pos = {str(x) for x in _as_list(wording.get("pos"))}
+    not_pos = {str(x) for x in _as_list(wording.get("not_pos"))}
+    if want_pos or not_pos:
+        kinds: dict[str, set[str]] = {}
+        for r in con.execute("SELECT lexeme_id, pos FROM lexeme_pos"):
+            kinds.setdefault(r[0], set()).add(one_line(r[1]))
+        lexemes = [r for r in lexemes
+                   if (not want_pos or kinds.get(r["id"], set()) & want_pos)
+                   and not kinds.get(r["id"], set()) & not_pos]
     ids = {r["id"] for r in lexemes}
     lects = _lects(ctx, paradigm)
     lect_at = {l[0]: i for i, l in enumerate(lects)}
