@@ -374,3 +374,21 @@ def test_a_held_message_is_refused_when_the_commit_is_made(tmp_path):
     assert r.returncode != 0 and "commit message" in r.stderr
     assert git(low, "rev-list", "--all", check=False).stdout == ""      # nothing committed
     assert commit(low, "fx note").returncode == 0
+
+
+def test_a_store_with_no_tier_above_pushes(tmp_path):
+    """@AC-commit_hooks-22. A store no tier sits above commits and pushes."""
+    reg = tmp_path / "fx-tiers.yaml"
+    reg.write_text("register: 1\ntiers:\n"
+                   "  - {id: fx-open, name: Open, sees: [], store: {path: stores/fx-open, remote: allowed}}\n",
+                   encoding="utf-8")
+    low = tmp_path / "stores" / "fx-open"
+    low.mkdir(parents=True)
+    git(low, "init", "-q", "-b", "main")
+    import install_hooks
+    assert install_hooks.main(["--register", str(reg), "--tier", "fx-open", "--repo", str(low)]) == 0
+    bare_remote(tmp_path, low)
+    write(low, "fx-notes.md", "fine\n")
+    assert commit(low).returncode == 0
+    r = push(low)
+    assert r.returncode == 0, r.stderr

@@ -199,6 +199,8 @@ def pre_push(register_path: Path, low: str, repo: Path, remote: str, updates: It
         if reg.tiers[low].remote == "none":
             say(f"[REFUSED] {low} is kept off every server: its tier allows no remote")
             return 1
+        if not proposal.higher_tiers(reg, low):
+            return 0                     # no tier sits above this one: nothing can be hidden from it
         for line in updates:
             if not line.strip():
                 continue
