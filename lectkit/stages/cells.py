@@ -346,10 +346,22 @@ def _lect_orth(model: Model, lect: str) -> Orth:
     raise GenError(f"lect {lect}: no sound file names its graphemes")
 
 
+def _store_fold(model: Model) -> dict:
+    """The fold the store's orthography file sets, which the join keys its tokens under
+    (lectkit/stages/join.py, _keyer), so a lect's cells meet its tokens on the same key.
+    A store with no orthography file keeps the default fold."""
+    files = model.files("orthography")
+    return model.orthography(files[0])[1]["fold"] if files else {}
+
+
+def _lect_matcher(model: Model, orth: Orth) -> Orthography:
+    return matcher_for(orth, (), _store_fold(model))
+
+
 def _run_inflection(model: Model, out: Writer, file: str) -> None:
     lect = model.value(file, "lect")
     orth = _lect_orth(model, lect)
-    matcher = matcher_for(orth)
+    matcher = _lect_matcher(model, orth)
     engine = gen_inflection.Inflection(
         lect, [(v, t) for _, v, t in model.records(file, "slots")],
         [(v, t) for _, v, t in model.records(file, "templates")], orth)
@@ -377,7 +389,7 @@ def matchers(con) -> tuple[dict[str, Orthography], dict[str, Orthography]]:
     by_lect = {}
     for f in model.files("lect-inflection"):
         lect = model.value(f, "lect")
-        by_lect[lect] = matcher_for(_lect_orth(model, lect))
+        by_lect[lect] = _lect_matcher(model, _lect_orth(model, lect))
     return by_paradigm, by_lect
 
 

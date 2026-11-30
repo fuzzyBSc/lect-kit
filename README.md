@@ -42,7 +42,8 @@ The [guide](docs/README.md) explains each of these.
 
 ## Examples
 
-The worked example is Japanese, built from public-domain texts. lect-kit isn't a tool for
+The worked example is Japanese, built from public-domain texts, in its own repository:
+[lect-kit-japanese](https://github.com/fuzzyBSc/lect-kit-japanese). lect-kit isn't a tool for
 Japanese. We chose it because it is a language the project custodian speaks and can
 check, and it has a large speaker population that will not be affected by any errors
 here. It is also very different from the languages the kit was first built for. Some

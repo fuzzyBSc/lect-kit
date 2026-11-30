@@ -98,7 +98,10 @@ each to an engine that holds no language:
 
 Both build a derivation (`lectkit/generator.py`): parts in order and the step that added
 each. The surface, the segmented form and the key are three spellings of it. The key is
-`lectkit.matching.form_key` under the lect's orthography. A scope can be lifted and a veto
+`lectkit.matching.form_key` under the lect's orthography. A lect's own inflection file takes
+its graphemes from the lect's sound file and its fold from the store's orthography file, the
+fold the join keys tokens under, or the default fold where there is none
+(`features/cells_stage.feature` @AC-cells_stage-49). A scope can be lifted and a veto
 can't: what a lifted scope would build goes to `scope_candidate`, never to `form`.
 `form_step.alt` is 0 for the cell's own form and 1 + n for alternant n.
 
